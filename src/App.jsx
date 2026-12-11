@@ -1,0 +1,49 @@
+import { Suspense, lazy, useCallback, useState } from 'react';
+import Intro from './components/Intro';
+import Home from './components/Home';
+import Settings from './components/Settings';
+import ErrorBoundary from './components/ErrorBoundary';
+import Loading from './components/Loading';
+import { useHashRoute } from './lib/useHashRoute';
+import { loadQualityPref, resolveQuality, saveQualityPref } from './lib/quality';
+
+// Every section is its own chunk; Three.js and MediaPipe only load inside the Studio chunk.
+const GamesSection = lazy(() => import('./games/GamesSection'));
+const CardCreator = lazy(() => import('./cards/CardCreator'));
+const Studio = lazy(() => import('./studio/Studio'));
+
+function introSeen() {
+  try { return sessionStorage.getItem('xmas27:intro') === '1'; } catch { return false; }
+}
+
+export default function App() {
+  const [route, go] = useHashRoute();
+  const [showIntro, setShowIntro] = useState(() => !introSeen());
+  const [settings, setSettings] = useState(false);
+  const [qualityPref, setQualityPref] = useState(loadQualityPref);
+
+  const finishIntro = useCallback(() => {
+    try { sessionStorage.setItem('xmas27:intro', '1'); } catch { /* ignore */ }
+    setShowIntro(false);
+  }, []);
+  const changeQuality = useCallback((q) => { setQualityPref(q); saveQualityPref(q); }, []);
+  const quality = resolveQuality(qualityPref);
+  const home = useCallback(() => go(''), [go]);
+
+  const [section, ...rest] = route.split('/');
+  let page;
+  if (section === 'games') page = <GamesSection sub={rest[0]} go={go} />;
+  else if (section === 'card') page = <CardCreator onBack={home} quality={quality} />;
+  else if (section === 'studio') page = <Studio onBack={home} quality={qualityPref} onQuality={changeQuality} />;
+  else page = <Home go={go} onSettings={() => setSettings(true)} density={quality === 'veryLow' ? 0.4 : quality === 'low' ? 0.7 : 1} />;
+
+  return (
+    <>
+      {showIntro && <Intro onDone={finishIntro} />}
+      <ErrorBoundary key={route} onBack={home}>
+        <Suspense fallback={<Loading />}>{page}</Suspense>
+      </ErrorBoundary>
+      {settings && <Settings quality={qualityPref} onQuality={changeQuality} onClose={() => setSettings(false)} />}
+    </>
+  );
+}
