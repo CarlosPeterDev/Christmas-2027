@@ -14,6 +14,11 @@ export default function Intro({ onDone }) {
   const still = prefersReducedMotion();
 
   useEffect(() => {
+    const timer = setTimeout(onDone, (still ? 3 : 9) * 1000);
+    return () => clearTimeout(timer);
+  }, [onDone, still]);
+
+  useEffect(() => {
     const canvas = ref.current; const ctx = canvas.getContext('2d');
     const r = rngf(7); const stars = Array.from({ length: 140 }, () => ({ x: r(), y: r() * 0.7, s: r() * 1.6 + 0.4, p: r() * 6 }));
     const flakes = Array.from({ length: 110 }, () => ({ x: r(), y: r(), v: 0.04 + r() * 0.1, s: 1 + r() * 2.6, p: r() * 6 }));
@@ -75,7 +80,6 @@ export default function Intro({ onDone }) {
         <span className="xmas layered intro-in" style={d(4.2)}>{t('introXmas')}</span>
         <span className="year intro-in" style={d(5.4)}>{t('introYear')}</span>
       </h1>
-      <button className="btn btn-primary intro-enter intro-in" style={d(7)} onClick={onDone}>{t('enter')}</button>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useState } from 'react';
 import { useT } from '../lib/i18n';
 import { useDocFullscreen } from '../lib/docFullscreen';
@@ -39,8 +40,8 @@ export function MusicButton({ className = 'btn btn-sm btn-icon' }) {
   return (
     <>
       <button className={className} onClick={() => setOpen(true)} aria-label={label} title={label}>{m.on ? '🎵' : '🎶'}</button>
-      {open && (
-        <div className="modal" role="dialog" aria-modal="true" aria-label={t('musicTitle')} onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
+      {open && createPortal(
+        <div className="modal fixed" role="dialog" aria-modal="true" aria-label={t('musicTitle')} onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
           <div className="modal-card">
             <h3>🎶 {t('musicTitle')}</h3>
             <div className="song-list">
@@ -57,7 +58,7 @@ export function MusicButton({ className = 'btn btn-sm btn-icon' }) {
             </div>
           </div>
         </div>
-      )}
+        , document.body)}
     </>
   );
 }
@@ -81,7 +82,7 @@ export function InstallButton({ className = 'btn btn-sm' }) {
     <>
       <button className={className} onClick={click}>📲 {t('install')}</button>
       {msg && <div className="toast" role="status">{msg}</div>}
-      {open && (
+      {open && createPortal(
         <div className="modal fixed" role="dialog" aria-modal="true" aria-label={t('installTitle')} onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
           <div className="modal-card">
             <h3>{t('installTitle')}</h3>
@@ -89,7 +90,7 @@ export function InstallButton({ className = 'btn btn-sm' }) {
             <button className="btn btn-primary" onClick={() => setOpen(false)}>{t('close')}</button>
           </div>
         </div>
-      )}
+        , document.body)}
     </>
   );
 }

@@ -117,13 +117,7 @@ function StudioInner({ onBack, quality: qualityPref }) {
         lastHand.current = now; manual.current = now;
         if (!handSeenRef.current) { handSeenRef.current = true; setHandSeen(true); }
         const gk = res.gestureKey;
-        if (gk && FAMILIES[gk]) {
-          // New sign = first shape of its family; holding it ~4 s moves on to the next shape of the family.
-          if (hold.current.g !== gk) { hold.current = { g: gk, since: now, n: 0 }; }
-          else if (now - hold.current.since > 4000) { hold.current.since = now; hold.current.n += 1; }
-          const fam = FAMILIES[gk]; const next = fam[hold.current.n % fam.length];
-          setShape((p) => (p !== next ? next : p));
-        }
+        if (gk && FAMILIES[gk]) { const next = FAMILIES[gk]; setShape((p) => (p !== next ? next : p)); }
       }
     };
     raf = requestAnimationFrame(loop);

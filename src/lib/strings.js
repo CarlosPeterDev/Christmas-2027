@@ -3,8 +3,9 @@ export const STRINGS = {
   en: {
     rotateLandscape: 'Rotate your phone to landscape', rotateLandscapeText: 'This one is played with the phone held sideways.', rotatePortrait: 'Rotate your phone upright', rotatePortraitText: 'This game is played with the phone held upright (portrait).',
     madeBy: 'Made by Carlos Peter Ramsis',
+    shareBestLine: 'Best: {best}', shareChallengeLine: 'Can you beat my score? 🎁',
     shareBtn: '📣 Challenge a friend', shareScoreText: '🎮 I scored {score} in “{game}” — Merry Christmas 2027! My best is {best}. Can you beat my score? 🎁 {url}', shareCopied: 'Copied — paste it anywhere', shareFail: 'Could not share', cShareText: '🎁 This is a Christmas gift for you! Make your own gift card here: {url}',
-    gRun: 'Santa’s Sleigh Run', gRunText: 'The sleigh runs on its own — jump over snowmen, trees and ice!', runHelp: 'Tap, click or press Space / ↑ to jump (hold for a higher jump). Jump over the obstacles and grab the floating gifts 🎁.', runDist: 'Distance',
+    gRun: 'Santa’s Sleigh Run', gRunText: 'The sleigh runs on its own — jump over snowmen, trees and ice!', runHelp: 'Tap, click or press Space / ↑ to jump. Jump over the obstacles and grab the floating gifts 🎁.', runDist: 'Distance',
     gShot: 'Sky Gift Shot', gShotText: 'Control it with your hand! Aim with your finger and shoot Santa’s flying gifts. (Landscape)', shotHelp: 'Tap or click where you want to shoot. Hit flying gifts for points (golden ones are worth more). Hitting coal costs points. You have 60 seconds!', time: 'Time', ammo: 'Snowballs',
     mHit: 'Hits',
     siteTitle: 'Merry Christmas 2027', musicTitle: 'Music', musicPlay: '▶ Play', musicStop: '⏹ Stop', musicNext: '⏭ Next song',
@@ -62,7 +63,7 @@ export const STRINGS = {
     // studio
     guide: '❓ Guide', gotIt: 'Got it', guideTitle: 'Gesture guide', gShowHand: 'Show your hand ✋', gCamStarting: 'Starting camera…', gCamPrivacy: '🔒 Video stays on your device',
     gCamDenied: 'Camera is off. Allow camera access in your browser to control with your hand.', gCamNone: 'No camera found.', gCamErr: 'Camera not available.', gWebgl: '3D graphics aren’t available on this device.',
-    gBurst: 'Open your palm quickly (or wave it fast) → particle burst.', gHold: 'Hold a sign for ~4 seconds to get the next shape of the same kind (3 each). With no hand, all shapes play one by one.', gColors: 'With 1–5 fingers on one hand, the other hand’s fingers (1–5) change the colour — red, green, blue, gold, violet.', gWand: 'With the wand: draw circles in the air to cast a spell.', gTouch: 'No camera? Drag on the scene to move the figure and tap for a burst.',
+    gBurst: 'Open your palm quickly (or wave it fast) → particle burst.', gHold: 'Every hand sign is one fixed shape — it never changes while your hand is in view. Combine fingers to get more shapes.', gColors: 'With 1–5 fingers on one hand, the other hand’s fingers (1–5) change the colour — red, green, blue, gold, violet.', gWand: 'With the wand: draw circles in the air to cast a spell.', gTouch: 'No camera? Drag on the scene to move the figure and tap for a burst.',
     // card
     cardTitle: 'Christmas Card Creator', tabText: 'Text', tabDesign: 'Design', tabStyle: 'Style', tabExtras: 'Extras', tabExport: 'Save',
     layoutPortrait: 'Portrait 9:16', layoutSquare: 'Square 1:1', layoutLandscape: 'Landscape 16:9', layoutPortraitS: 'Portrait', layoutSquareS: 'Square', layoutLandscapeS: 'Landscape',
@@ -82,8 +83,9 @@ export const STRINGS = {
   ar: {
     rotateLandscape: 'أدِر هاتفك بالعرض', rotateLandscapeText: 'تُلعب هذه اللعبة والهاتف بوضع أفقي.', rotatePortrait: 'أعد هاتفك للوضع الطولي', rotatePortraitText: 'تُلعب هذه اللعبة والهاتف بوضع طولي.',
     madeBy: 'من صنع كارلوس بيتر رمسيس',
+    shareBestLine: 'أفضل نتيجة: {best}', shareChallengeLine: 'هل تستطيع تخطي نتيجتي؟ 🎁',
     shareBtn: '📣 تحدَّ صديقاً', shareScoreText: '🎮 حصلت على {score} في «{game}» — عيد ميلاد مجيد 2027! أفضل نتيجة لي {best}. هل تستطيع التفوق عليّ؟ 🎁 {url}', shareCopied: 'تم النسخ — الصقه في أي مكان', shareFail: 'تعذّرت المشاركة', cShareText: '🎁 هذه هدية كريسماس لك! اصنع بطاقتك الخاصة من هنا: {url}',
-    gRun: 'جري مزلجة سانتا', gRunText: 'المزلجة تجري وحدها — اقفز فوق رجال الثلج والأشجار والجليد!', runHelp: 'اضغط أو انقر أو اضغط المسافة / ↑ للقفز (أطِل الضغط لقفزة أعلى). اقفز فوق العقبات والتقط الهدايا الطائرة 🎁.', runDist: 'المسافة',
+    gRun: 'جري مزلجة سانتا', gRunText: 'المزلجة تجري وحدها — اقفز فوق رجال الثلج والأشجار والجليد!', runHelp: 'اضغط أو انقر أو اضغط المسافة / ↑ للقفز. اقفز فوق العقبات والتقط الهدايا الطائرة 🎁.', runDist: 'المسافة',
     gShot: 'قنص هدايا السماء', gShotText: 'تحكّم بيدك! صوّب بإصبعك واصطد هدايا بابا نويل الطائرة. (أفقي)', shotHelp: 'اضغط أو انقر حيث تريد أن تطلق. أصب الهدايا الطائرة لتحصل على نقاط (الذهبية أغلى). إصابة الفحم تخصم نقاطاً. لديك 60 ثانية!', time: 'الوقت', ammo: 'كرات الثلج',
     mHit: 'الإصابات',
     siteTitle: 'عيد ميلاد مجيد 2027', musicTitle: 'الموسيقى', musicPlay: '▶ تشغيل', musicStop: '⏹ إيقاف', musicNext: '⏭ الأغنية التالية',
@@ -134,7 +136,7 @@ export const STRINGS = {
     smHat: 'القبعة', smScarf: 'الوشاح', smNose: 'الأنف', smEyes: 'العيون', smArms: 'الذراعان', smBg: 'المشهد', smRandom: '🎲 فاجئني', smSave: '⬇ احفظ الصورة', smShare: 'شارك', smSaved: 'تم حفظ الصورة ✅', smNone: 'بدون',
     guide: '❓ الدليل', gotIt: 'فهمت', guideTitle: 'دليل الإيماءات', gShowHand: 'أظهر يدك ✋', gCamStarting: 'جارٍ تشغيل الكاميرا…', gCamPrivacy: '🔒 الفيديو يبقى على جهازك',
     gCamDenied: 'الكاميرا متوقفة. اسمح للمتصفح باستخدام الكاميرا للتحكم بيدك.', gCamNone: 'لا توجد كاميرا.', gCamErr: 'الكاميرا غير متاحة.', gWebgl: 'الرسومات ثلاثية الأبعاد غير متاحة على هذا الجهاز.',
-    gBurst: 'افتح كفك بسرعة (أو لوّح بها سريعاً) ← انفجار جسيمات.', gHold: 'ثبّت الإشارة نحو 4 ثوانٍ لتظهر الشكل التالي من نفس النوع (3 لكل إشارة). بدون يد تُعرض كل الأشكال تباعاً.', gColors: 'مع إشارة 1–5 أصابع بيد واحدة، عدد أصابع اليد الأخرى (1–5) يغيّر اللون — أحمر، أخضر، أزرق، ذهبي، بنفسجي.', gWand: 'مع العصا: ارسم دوائر في الهواء لإلقاء تعويذة.', gTouch: 'بدون كاميرا؟ اسحب على المشهد لتحريك الشكل واضغط لانفجار.',
+    gBurst: 'افتح كفك بسرعة (أو لوّح بها سريعاً) ← انفجار جسيمات.', gHold: 'كل إشارة يد لها شكل ثابت واحد — لا يتغير طالما يدك أمام الكاميرا. اجمع أصابع مختلفة لأشكال أكثر.', gColors: 'مع إشارة 1–5 أصابع بيد واحدة، عدد أصابع اليد الأخرى (1–5) يغيّر اللون — أحمر، أخضر، أزرق، ذهبي، بنفسجي.', gWand: 'مع العصا: ارسم دوائر في الهواء لإلقاء تعويذة.', gTouch: 'بدون كاميرا؟ اسحب على المشهد لتحريك الشكل واضغط لانفجار.',
     cardTitle: 'صانع بطاقات الكريسماس', tabText: 'النص', tabDesign: 'التصميم', tabStyle: 'النمط', tabExtras: 'إضافات', tabExport: 'حفظ',
     layoutPortrait: 'طولي 9:16', layoutSquare: 'مربع 1:1', layoutLandscape: 'عرضي 16:9', layoutPortraitS: 'طولي', layoutSquareS: 'مربع', layoutLandscapeS: 'عرضي',
     cTo: 'إلى (اختياري)', cFrom: 'من (اختياري)', cName: 'الاسم', cMessage: 'الرسالة', cMessagePh: 'اكتب تهنئتك — العربية، English، إيموجي…', cTitleField: 'عنوان البطاقة', cChars: '{n} حرفاً', cShrunk: ' — صُغّر النص ليتسع ({n}px)',

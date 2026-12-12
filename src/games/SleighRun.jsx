@@ -28,8 +28,8 @@ export default function SleighRun() {
     return () => ro.disconnect();
   }, []);
 
-  const jump = () => { const s = g.current; if (phaseRef.current !== 'playing' || !s.onGround) return; s.vy = -s.h * 1.18; s.onGround = false; s.holding = true; sfx('click'); };
-  const release = () => { const s = g.current; s.holding = false; if (!s.onGround && s.vy < -s.h * 0.45) s.vy = -s.h * 0.45; };
+  const jump = () => { const s = g.current; if (phaseRef.current !== 'playing' || !s.onGround) return; s.vy = -s.h * 1.5; s.onGround = false; sfx('click'); };
+  const release = () => {}; // every press gives the same fixed jump height
 
   const start = () => {
     const s = g.current; Object.assign(s, { t: 0, dist: 0, y: 0, vy: 0, onGround: true, obs: [], gifts: [], score: 0, got: 0, nextObs: s.w * 0.9, parts: [] });
@@ -64,7 +64,7 @@ export default function SleighRun() {
         s.obs.push({ x: w + 30, w: ow, h: oh, kind });
         if (Math.random() < 0.6) s.gifts.push({ x: w + 30 + ow / 2 + u * (3 + Math.random() * 3), y: u * (3.4 + Math.random() * 3.2), got: false, c: (Math.random() * 3) | 0 });
         // gap is always jumpable: air time * speed * safety
-        const air = (2 * s.h * 1.18) / (s.h * 4.4) + 0.2;
+        const air = (2 * 1.5) / 4.4 + 0.2;
         s.nextObs = speed * air * (1.15 + Math.random() * 0.9) + ow;
       }
       for (const o of s.obs) o.x -= speed * dt; for (const q of s.gifts) q.x -= speed * dt;

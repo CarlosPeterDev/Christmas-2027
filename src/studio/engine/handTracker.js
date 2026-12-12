@@ -263,19 +263,12 @@ export class HandTrackerService {
       heart = near(primary.indexPt, second.indexPt) < 0.9 && near(primary.thumbPt, second.thumbPt) < 0.9 && primary.fingersUp <= 3 && second.fingersUp <= 3;
     }
     const curled = !u2 && !u3 && !u4;
+    const bits = [primary.thumbOut, u1, u2, u3, u4].map((v) => (v ? 1 : 0)).join('');
     if (heart) rawGesture = 'heart';
     else if (hands.length < 2 && primary.pinchNorm < 0.3 && curled && !u1) rawGesture = 'heart'; // finger heart
     else if (hands.length < 2 && primary.pinchNorm < 0.3 && u2 && u3 && u4) rawGesture = 'ok';
-    else if (hands.length < 2 && u1 && u4 && !u2 && !u3) rawGesture = 'rock';
-    else if (hands.length < 2 && primary.thumbOut && u4 && !u1 && !u2 && !u3) rawGesture = 'call';
     else if (hands.length >= 2 && total >= 6) rawGesture = `t${Math.min(10, total)}`;
-    else if (primary.isFist) rawGesture = 'sleigh';
-    else if (primary.indexOnly) rawGesture = 'wand';
-    else if (primary.fingersUp === 1) rawGesture = 'snowman';
-    else if (primary.fingersUp === 2) rawGesture = 'tree';
-    else if (primary.fingersUp === 3) rawGesture = 'reindeer';
-    else if (primary.fingersUp === 4) rawGesture = 'gift';
-    else if (primary.fingersUp >= 5) rawGesture = 'star';
+    else rawGesture = `p${bits}`; // every finger pattern of one hand is its own fixed shape
 
     this.gestureHistory.push(rawGesture);
     if (this.gestureHistory.length > 4) this.gestureHistory.shift();
