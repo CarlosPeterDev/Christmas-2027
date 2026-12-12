@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getItem, updateBest } from '../lib/storage';
+import { useT } from '../lib/i18n';
+import { sfx } from '../lib/sound';
 
 const COLORS = [['#e63950', '#ffd166'], ['#2aa774', '#fff3c4'], ['#4f7cff', '#ffe08a'], ['#b05cff', '#ffe08a'], ['#ff9f1c', '#ffffff']];
 
 export default function GiftCatcher() {
+  const { t } = useT();
   const canvasRef = useRef(null);
   const stageRef = useRef(null);
   const g = useRef(null); // mutable game state (no re-render per frame)
@@ -16,7 +19,7 @@ export default function GiftCatcher() {
 
   const reset = useCallback(() => {
     const s = g.current;
-    s.items = []; s.score = 0; s.lives = 3; s.combo = 0; s.spawn = 0.4; s.t = 0; s.parts = [];
+    s.items = []; s.score = 0; s.lives = 3; s.streak = 0; s.spawn = 0.5; s.t = 0; s.parts = []; s.n = 0; s.sinceCoal = 9; s.nextLife = 20;
     s.bx = s.w / 2; s.tx = s.w / 2;
     setHud({ score: 0, lives: 3, level: 1 });
   }, []);
@@ -63,7 +66,7 @@ export default function GiftCatcher() {
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       const s = g.current;
       s.t += dt;
-      const level = 1 + Math.floor(s.score / 150);
+      const level = Math.min(14, 1 + Math.floor(s.score / 12));
       // keyboard
       const kx = (s.keys.arrowright || s.keys.d ? 1 : 0) - (s.keys.arrowleft || s.keys.a ? 1 : 0);
       if (kx) s.tx = s.bx + kx * 900;
@@ -73,11 +76,16 @@ export default function GiftCatcher() {
       // spawn
       s.spawn -= dt;
       if (s.spawn <= 0) {
-        const coal = Math.random() < Math.min(0.42, 0.16 + level * 0.03);
-        const star = !coal && Math.random() < 0.08;
+        // Gentle start: no coal in the first 6 drops, then a slowly growing chance; never two coals in a row.
+        s.n += 1; s.sinceCoal += 1;
+        const pCoal = s.n <= 6 ? 0 : Math.min(0.28, 0.05 + level * 0.02);
+        const coal = s.sinceCoal >= 3 && Math.random() < pCoal;
+        if (coal) s.sinceCoal = 0;
+        const star = !coal && Math.random() < 0.07;
         const size = Math.min(54, Math.max(34, s.w * 0.085));
-        s.items.push({ x: size + Math.random() * (s.w - size * 2), y: -size, v: (110 + level * 22 + Math.random() * 60) * Math.min(1.4, Math.max(0.75, s.h / 560)), type: coal ? 'coal' : star ? 'star' : 'gift', size, rot: Math.random() * 6, c: COLORS[(Math.random() * COLORS.length) | 0] });
-        s.spawn = Math.max(0.28, 0.95 - level * 0.07) * (0.7 + Math.random() * 0.6);
+        const speed = (105 + level * 17 + Math.random() * 55) * Math.min(1.4, Math.max(0.75, s.h / 560));
+        s.items.push({ x: size + Math.random() * (s.w - size * 2), y: -size, v: speed, type: coal ? 'coal' : star ? 'star' : 'gift', size, rot: Math.random() * 6, c: COLORS[(Math.random() * COLORS.length) | 0] });
+        s.spawn = Math.max(0.34, 1.0 - level * 0.055) * (0.75 + Math.random() * 0.5);
       }
       let changed = false;
       for (let i = s.items.length - 1; i >= 0; i--) {
@@ -86,11 +94,13 @@ export default function GiftCatcher() {
         const caught = it.y + it.size / 2 >= by && it.y - it.size / 2 <= by + bh * 0.6 && Math.abs(it.x - s.bx) < bw / 2 + it.size * 0.25;
         if (caught) {
           s.items.splice(i, 1); changed = true;
-          if (it.type === 'coal') { s.lives -= 1; s.combo = 0; burst(s, it.x, by, '#555'); }
-          else { s.combo += 1; const mult = Math.min(5, 1 + Math.floor(s.combo / 5)); s.score += (it.type === 'star' ? 25 : 10) * mult; burst(s, it.x, by, it.type === 'star' ? '#ffd166' : it.c[0]); }
+          if (it.type === 'coal') { s.lives -= 1; sfx('coal'); burst(s, it.x, by, '#555'); }
+          else {
+            s.score += it.type === 'star' ? 3 : 1; sfx(it.type === 'star' ? 'star' : 'catch'); burst(s, it.x, by, it.type === 'star' ? '#ffd166' : it.c[0]);
+            if (s.score >= s.nextLife) { s.nextLife += 20; if (s.lives < 3) s.lives += 1; }
+          }
         } else if (it.y - it.size > s.h) {
           s.items.splice(i, 1);
-          if (it.type !== 'coal') { s.combo = 0; changed = true; }
         }
       }
       for (let i = s.parts.length - 1; i >= 0; i--) { const p = s.parts[i]; p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 400 * dt; if (p.life <= 0) s.parts.splice(i, 1); }
@@ -99,7 +109,7 @@ export default function GiftCatcher() {
       if (changed || hudT > 0.5) { hudT = 0; setHud({ score: s.score, lives: s.lives, level }); }
       if (s.lives <= 0) {
         const r = updateBest('best.catcher', s.score);
-        setBest(r.best); setNewBest(r.isNew); setHud({ score: s.score, lives: 0, level });
+        sfx('over'); setBest(r.best); setNewBest(r.isNew); setHud({ score: s.score, lives: 0, level });
         setPhase('over');
       }
     };
@@ -115,34 +125,34 @@ export default function GiftCatcher() {
   return (
     <div className="game">
       <div className="hud" aria-live="off">
-        <span>Score <b>{hud.score}</b></span>
-        <span>Lives <b>{'❤️'.repeat(Math.max(0, hud.lives)) || '—'}</b></span>
-        <span>Level <b>{hud.level}</b></span>
-        <span>Best <b>{best}</b></span>
+        <span>{t('score')} <b>{hud.score}</b></span>
+        <span>{t('lives')} <b>{'❤️'.repeat(Math.max(0, hud.lives)) || '—'}</b></span>
+        <span>{t('level')} <b>{hud.level}</b></span>
+        <span>{t('best')} <b>{best}</b></span>
       </div>
       <div className="stage" ref={stageRef}>
         <canvas ref={canvasRef} aria-label="Gift catcher play field" />
         {phase === 'idle' && (
           <div className="overlay">
-            <h3>Catch the gifts! 🎁</h3>
-            <p>Move the basket with your finger or mouse, or use <span className="kbd">←</span> <span className="kbd">→</span> / <span className="kbd">A</span> <span className="kbd">D</span>. Gifts score points, ⭐ is a bonus. Coal costs a life!</p>
-            <button className="btn btn-primary" onClick={start}>Start</button>
+            <h3>{t('catchTitle')}</h3>
+            <p>{t('catchHelp')}</p>
+            <button className="btn btn-primary" onClick={start}>{t('start')}</button>
           </div>
         )}
         {phase === 'paused' && (
-          <div className="overlay"><h3>Paused</h3><div className="controls"><button className="btn btn-primary" onClick={pauseToggle}>Resume</button><button className="btn" onClick={start}>Restart</button></div></div>
+          <div className="overlay"><h3>{t('paused')}</h3><div className="controls"><button className="btn btn-primary" onClick={pauseToggle}>{t('resume')}</button><button className="btn" onClick={start}>{t('restart')}</button></div></div>
         )}
         {phase === 'over' && (
           <div className="overlay">
-            <h3>Game over</h3>
-            <p>You scored <b>{hud.score}</b>{newBest ? ' — a new best! 🎉' : `. Best: ${best}`}</p>
-            <button className="btn btn-primary" onClick={start}>Play again</button>
+            <h3>{t('gameOver')}</h3>
+            <p>{t('youScored', { n: hud.score })}{newBest ? t('newBest') : t('bestIs', { n: best })}</p>
+            <button className="btn btn-primary" onClick={start}>{t('playAgain')}</button>
           </div>
         )}
       </div>
       <div className="controls">
-        <button className="btn btn-sm" onClick={pauseToggle} disabled={phase !== 'playing' && phase !== 'paused'}>{phase === 'paused' ? '▶ Resume' : '⏸ Pause'}</button>
-        <button className="btn btn-sm" onClick={start}>↻ Restart</button>
+        <button className="btn btn-sm" onClick={pauseToggle} disabled={phase !== 'playing' && phase !== 'paused'}>{phase === 'paused' ? t('resume') : t('pause')}</button>
+        <button className="btn btn-sm" onClick={start}>{t('restart')}</button>
       </div>
     </div>
   );

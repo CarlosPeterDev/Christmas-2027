@@ -23,6 +23,42 @@ function makeCtx(cw, ch) {
   return canvas.getContext('2d', { willReadFrequently: true });
 }
 
+// A figure is built from at most MAX_PIECES pieces (more pieces looked crowded), and each piece
+// flies in from only a small distance away (MAX_GAP), so there are no big gaps while it assembles.
+const MAX_PIECES = 6;
+const MAX_GAP = 1.1;
+
+function limitGap(v) {
+  const len = Math.hypot(v[0], v[1], v[2]);
+  const k = len > MAX_GAP ? MAX_GAP / len : 1;
+  return [v[0] * k, v[1] * k, v[2] * k];
+}
+
+// Merges neighbouring parts (keeping their painting order) into at most MAX_PIECES pieces.
+// `groups` lets a figure choose its own grouping, e.g. [[0],[1],[2,3]]; otherwise they are split evenly.
+function mergePieces(parts, groups) {
+  let g = groups;
+  if (!g) {
+    if (parts.length <= MAX_PIECES) return parts;
+    g = [];
+    const per = parts.length / MAX_PIECES;
+    for (let k = 0; k < MAX_PIECES; k++) {
+      const a = Math.round(k * per);
+      const b = Math.round((k + 1) * per);
+      g.push(Array.from({ length: b - a }, (_, i) => a + i));
+    }
+  }
+  return g.map((idxs) => {
+    const members = idxs.map((i) => parts[i]).filter(Boolean);
+    if (members.length === 1) return members[0];
+    return {
+      draw: (c, w, h) => members.forEach((m) => { c.save(); m.draw(c, w, h); c.restore(); }),
+      from: members[0].from,
+      z: members[0].z,
+    };
+  });
+}
+
 export function sampleParts(spec, { count, rand, targetH = 3.9, maxW = 6.2, depth = 0.06 }) {
   const pos = new Float32Array(count * 3);
   const col = new Float32Array(count * 3);
@@ -31,7 +67,8 @@ export function sampleParts(spec, { count, rand, targetH = 3.9, maxW = 6.2, dept
   const result = { positions: pos, colors: col, delays, offsets };
   if (typeof document === 'undefined') return result;
 
-  const { cw = 512, ch = 512, parts } = spec;
+  const { cw = 512, ch = 512 } = spec;
+  const parts = mergePieces(spec.parts, spec.groups);
   const ctx = makeCtx(cw, ch);
   const owner = new Int16Array(cw * ch).fill(-1);
   const rgb = new Uint8Array(cw * ch * 3);
@@ -87,12 +124,12 @@ export function sampleParts(spec, { count, rand, targetH = 3.9, maxW = 6.2, dept
     }
   }
 
-  const step = Math.min(0.42, 3.4 / parts.length);
+  const step = 0.3;
   let n = 0;
   parts.forEach((part, pi) => {
     const list = lists[pi];
     if (list.length === 0) return;
-    const from = part.from || DIRS[pi % DIRS.length];
+    const from = limitGap(part.from || DIRS[pi % DIRS.length]);
     const delay = 0.55 + pi * step;
     for (let j = 0; j < counts[pi]; j++) {
       const idx = list[Math.floor(rand() * list.length)];
@@ -440,6 +477,8 @@ export function giftSpec() {
       },
       { draw: (c) => sphere(c, 262, 186, 26, '#ffe9a0', '#ffb300'), from: [0, 1.0, 3.4] },
     ],
+    // 4 box pieces (front, side, lid, lid top) + the ribbon "rope" + the bow = 6 pieces.
+    groups: [[0], [1], [2, 3], [4], [5, 6, 7, 8], [9, 10, 11]],
   };
 }
 

@@ -75,3 +75,16 @@ Scores, quality, and your card draft are stored in `localStorage` only; *Setting
 * iPhone Safari has no Fullscreen API for non-video elements, so the full-viewport fallback is used there.
 * The custom 3D text shape in the studio keeps its original short-text limit (input capped at 16 characters). Cards do not use it.
 * Offline camera tracking requires one online use first (the ~24 MB MediaPipe files are not precached to keep the first load light).
+
+
+## What's new in v2
+
+- **English / العربية** switch for the whole site (full RTL), plus Arabic-friendly fonts (Cairo, Amiri) bundled locally.
+- **Fullscreen** button on every screen (whole site) and an **Install app** button (native prompt, or instructions on iOS).
+- **Games:** Gift Catcher rebalanced (+1 per gift, no coal early, gentle ramp); new **Santa's Sleigh Flight** (tap to leap, collect gifts, hit a pole and Santa loses), **Memory Match**, **Build-a-Snowman**; sound effects and optional music (off by default).
+- **Countdown to Christmas 2027** and a **daily surprise** on the home screen.
+- **Card creator:** no-scroll mobile layout (card + layout choice + bottom tabs), 12 new drawn designs, your own photo (stays on device), stickers, frames, effects, 4 font styles, editable title, Arabic support.
+- **Hand Particles Studio:** only Back + Guide; camera starts automatically when the studio opens (video never leaves the device); a showcase cycles the figures when no hand is visible; figures are built from at most 6 solid pieces (gift = 4 box sides + ribbon + bow).
+
+### Testing status
+Tested in headless Chromium (fake camera): card layout/tabs/stickers/frames/PNG export at phone size, Arabic RTL, the new games, studio controls, offline reload. **Not tested:** real hand gestures with a physical hand, real phones/iOS, the real share sheet, Vercel deployment.

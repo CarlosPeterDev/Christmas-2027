@@ -194,6 +194,133 @@ export const BACKGROUNDS = [
     hills(ctx, w, h * 0.82, s * 0.05, '#e6eefc', r); for (let i = 0; i < 7; i++) pine(ctx, w * (0.05 + i * 0.15), h * (0.9 + r() * 0.03), s * (0.15 + r() * 0.1), { tiers: 3, a: '#06281c', b: '#0b3b2a' });
     ctx.fillStyle = '#f4f8ff'; ctx.fillRect(0, h * 0.94, w, h * 0.06);
   } },
+  { id: 'snowman', name: 'Friendly Snowman', draw(ctx, w, h) {
+    const r = rng(21), s = Math.min(w, h);
+    grad(ctx, w, h, [[0, '#14275e'], [1, '#6f94d6']]); stars(ctx, w, h, 90, r, h * 0.5);
+    hills(ctx, w, h * 0.74, s * 0.05, '#e9f2ff', r); hills(ctx, w, h * 0.86, s * 0.04, '#fff', r);
+    const cx = w / 2, by = h * 0.86, r1 = s * 0.17, r2 = s * 0.125, r3 = s * 0.09;
+    const y1 = by - r1 * 0.6, y2 = y1 - r1 - r2 * 0.5, y3 = y2 - r2 - r3 * 0.5;
+    [[y1, r1], [y2, r2], [y3, r3]].forEach(([y, rr]) => { const g = ctx.createRadialGradient(cx - rr * 0.3, y - rr * 0.3, rr * 0.1, cx, y, rr); g.addColorStop(0, '#fff'); g.addColorStop(1, '#b9cdee'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, y, rr, 0, TAU); ctx.fill(); });
+    ctx.fillStyle = '#222'; [-1, 1].forEach((k) => { ctx.beginPath(); ctx.arc(cx + k * r3 * 0.35, y3 - r3 * 0.15, r3 * 0.08, 0, TAU); ctx.fill(); });
+    for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(cx, y2 - r2 * 0.3 + i * r2 * 0.4, r2 * 0.07, 0, TAU); ctx.fill(); }
+    ctx.fillStyle = '#ff8a1f'; ctx.beginPath(); ctx.moveTo(cx, y3); ctx.lineTo(cx + r3 * 0.9, y3 + r3 * 0.15); ctx.lineTo(cx, y3 + r3 * 0.3); ctx.fill();
+    ctx.fillStyle = '#d7263d'; ctx.beginPath(); ctx.ellipse(cx, y3 + r3 * 0.85, r3 * 1.05, r3 * 0.22, 0, 0, TAU); ctx.fill(); ctx.fillRect(cx + r3 * 0.3, y3 + r3 * 0.85, r3 * 0.35, r3 * 1.1);
+    ctx.fillStyle = '#1b1b1b'; ctx.fillRect(cx - r3 * 1.1, y3 - r3 * 0.9, r3 * 2.2, r3 * 0.2); ctx.fillRect(cx - r3 * 0.65, y3 - r3 * 1.9, r3 * 1.3, r3 * 1.05);
+    ctx.strokeStyle = '#5a3a1e'; ctx.lineWidth = s * 0.008; ctx.lineCap = 'round'; [-1, 1].forEach((k) => { ctx.beginPath(); ctx.moveTo(cx + k * r2 * 0.9, y2); ctx.lineTo(cx + k * r2 * 2, y2 - r2 * 0.7); ctx.stroke(); });
+    for (let i = 0; i < 70; i++) { ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(r() * w, r() * h, 1.5 + r() * 3, 0, TAU); ctx.fill(); }
+  } },
+  { id: 'wreath', name: 'Holly Wreath', draw(ctx, w, h) {
+    const r = rng(22), s = Math.min(w, h);
+    grad(ctx, w, h, [[0, '#5a0f1c'], [1, '#2a0710']]);
+    const cx = w / 2, cy = h * 0.42, R = s * 0.36;
+    for (let i = 0; i < 260; i++) { const a = r() * TAU, d = R + (r() - 0.5) * s * 0.1; ctx.save(); ctx.translate(cx + Math.cos(a) * d, cy + Math.sin(a) * d); ctx.rotate(a + r()); ctx.fillStyle = r() > 0.5 ? '#146b3a' : '#1f8a50'; ctx.beginPath(); ctx.ellipse(0, 0, s * 0.035, s * 0.014, 0, 0, TAU); ctx.fill(); ctx.restore(); }
+    for (let i = 0; i < 30; i++) { const a = r() * TAU, d = R + (r() - 0.5) * s * 0.08; ctx.fillStyle = '#e8283f'; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, s * 0.012, 0, TAU); ctx.fill(); }
+    ctx.fillStyle = '#d7263d'; ctx.beginPath(); ctx.ellipse(cx - s * 0.06, cy + R, s * 0.07, s * 0.045, -0.4, 0, TAU); ctx.ellipse(cx + s * 0.06, cy + R, s * 0.07, s * 0.045, 0.4, 0, TAU); ctx.fill(); ctx.fillRect(cx - s * 0.015, cy + R - s * 0.02, s * 0.03, s * 0.12);
+    stars(ctx, w, h, 40, r);
+  } },
+  { id: 'gingerbread', name: 'Gingerbread House', draw(ctx, w, h) {
+    const r = rng(23), s = Math.min(w, h);
+    grad(ctx, w, h, [[0, '#2b1a4f'], [1, '#c9758a']]); stars(ctx, w, h, 60, r, h * 0.4);
+    hills(ctx, w, h * 0.8, s * 0.04, '#fff', r);
+    const x = w / 2, y = h * 0.82, hs = s * 0.5;
+    ctx.fillStyle = '#9a5a2c'; ctx.fillRect(x - hs / 2, y - hs * 0.55, hs, hs * 0.55);
+    ctx.fillStyle = '#7a3f1d'; ctx.beginPath(); ctx.moveTo(x - hs * 0.62, y - hs * 0.52); ctx.lineTo(x, y - hs * 1.05); ctx.lineTo(x + hs * 0.62, y - hs * 0.52); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = hs * 0.035; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - hs * 0.62, y - hs * 0.52); ctx.lineTo(x, y - hs * 1.05); ctx.lineTo(x + hs * 0.62, y - hs * 0.52); ctx.stroke();
+    ['#e8283f', '#3ec97b', '#ffd166', '#6ec1ff'].forEach((c, i) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x - hs * 0.3 + i * hs * 0.2, y - hs * 0.58, hs * 0.03, 0, TAU); ctx.fill(); });
+    ctx.fillStyle = '#ffd166'; [-0.25, 0.25].forEach((k) => { glow(ctx, x + k * hs, y - hs * 0.3, hs * 0.25, 'rgba(255,200,90,.4)'); ctx.fillRect(x + k * hs - hs * 0.07, y - hs * 0.36, hs * 0.14, hs * 0.14); });
+    ctx.fillStyle = '#fff'; ctx.fillRect(x - hs * 0.08, y - hs * 0.28, hs * 0.16, hs * 0.28);
+    for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 ? '#e8283f' : '#fff'; ctx.fillRect(x - hs * 0.5 + i * hs * 0.17, y - hs * 0.55, hs * 0.08, hs * 0.04); }
+    for (let i = 0; i < 80; i++) { ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.arc(r() * w, r() * h, 1 + r() * 2.5, 0, TAU); ctx.fill(); }
+  } },
+  { id: 'stockings', name: 'Hanging Stockings', draw(ctx, w, h) {
+    const r = rng(24), s = Math.min(w, h);
+    grad(ctx, w, h, [[0, '#4a1620'], [1, '#210910']]);
+    ctx.fillStyle = '#7a4a26'; ctx.fillRect(0, h * 0.2, w, s * 0.03); ctx.fillStyle = '#1f7a4a'; for (let i = 0; i < 30; i++) { ctx.beginPath(); ctx.ellipse((i + 0.5) * w / 30, h * 0.2, w / 60, s * 0.018, 0, 0, TAU); ctx.fill(); }
+    const cols = [['#d7263d', '#fff'], ['#1f8a5b', '#ffd166'], ['#3a6fe0', '#fff']];
+    cols.forEach(([c, t], i) => { const x = w * (0.2 + i * 0.3), top = h * 0.23, sw = s * 0.12, sh = s * 0.3; ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x - sw / 2, top); ctx.lineTo(x + sw / 2, top); ctx.lineTo(x + sw / 2, top + sh * 0.7); ctx.quadraticCurveTo(x + sw / 2, top + sh, x - sw * 0.5, top + sh); ctx.quadraticCurveTo(x - sw * 0.1, top + sh, x - sw * 0.5, top + sh * 0.8); ctx.closePath(); ctx.fill(); ctx.fillStyle = t; ctx.fillRect(x - sw * 0.55, top - sh * 0.02, sw * 1.1, sh * 0.15); star5(ctx, x, top + sh * 0.45, sw * 0.18, t); });
+    glow(ctx, w * 0.5, h * 0.8, s * 0.5, 'rgba(255,150,60,.35)'); for (let i = 0; i < 4; i++) giftBox(ctx, w * (0.2 + i * 0.2), h * 0.93, s * (0.1 + r() * 0.05), ['#d7263d', '#1f8a5b', '#3a6fe0', '#b05cff'][i], '#ffd166');
+    stars(ctx, w, h, 20, r, h * 0.2);
+  } },
+  { id: 'candles', name: 'Candlelight', draw(ctx, w, h) {
+    const r = rng(25), s = Math.min(w, h);
+    grad(ctx, w, h, [[0, '#0c0a1c'], [1, '#2a1630']]);
+    for (let i = 0; i < 5; i++) { const x = w * (0.14 + i * 0.18), cw = s * 0.07, ch = s * (0.18 + r() * 0.2), y = h * 0.8; glow(ctx, x, y - ch - s * 0.03, s * 0.3, 'rgba(255,170,60,.4)'); ctx.fillStyle = ['#fff3dc', '#d7263d', '#fff3dc', '#1f8a5b', '#fff3dc'][i]; ctx.fillRect(x - cw / 2, y - ch, cw, ch); ctx.fillStyle = '#ffb02e'; ctx.beginPath(); ctx.ellipse(x, y - ch - s * 0.025, cw * 0.18, s * 0.03, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff6b0'; ctx.beginPath(); ctx.ellipse(x, y - ch - s * 0.02, cw * 0.09, s * 0.017, 0, 0, TAU); ctx.fill(); }
+    ctx.fillStyle = '#1f6b44'; ctx.fillRect(0, h * 0.8, w, h * 0.2); for (let i = 0; i < 40; i++) { ctx.fillStyle = '#e8283f'; ctx.beginPath(); ctx.arc(r() * w, h * 0.8 + r() * h * 0.05, s * 0.01, 0, TAU); ctx.fill(); }
+    stars(ctx, w, h, 50, r, h * 0.5);
+  } },
+  { id: 'rudolph', name: 'Rudolph Night', draw(ctx, w, h) {
+    const r = rng(26), s = Math.min(w, h);
+    grad(ctx, w, h, [[0, '#0b1230'], [1, '#2d4a8f']]); stars(ctx, w, h, 130, r, h * 0.6);
+    hills(ctx, w, h * 0.82, s * 0.05, '#eaf2ff', r);
+    const cx = w / 2, cy = h * 0.55, hr = s * 0.2;
+    ctx.strokeStyle = '#6b4423'; ctx.lineWidth = s * 0.02; ctx.lineCap = 'round'; [-1, 1].forEach((k) => { ctx.beginPath(); ctx.moveTo(cx + k * hr * 0.5, cy - hr * 0.7); ctx.lineTo(cx + k * hr * 0.9, cy - hr * 1.5); ctx.moveTo(cx + k * hr * 0.75, cy - hr * 1.15); ctx.lineTo(cx + k * hr * 1.2, cy - hr * 1.25); ctx.moveTo(cx + k * hr * 0.9, cy - hr * 1.5); ctx.lineTo(cx + k * hr * 0.7, cy - hr * 1.8); ctx.stroke(); });
+    ctx.fillStyle = '#9a6234'; ctx.beginPath(); ctx.ellipse(cx, cy, hr * 0.85, hr, 0, 0, TAU); ctx.fill();
+    [-1, 1].forEach((k) => { ctx.beginPath(); ctx.ellipse(cx + k * hr * 0.85, cy - hr * 0.55, hr * 0.3, hr * 0.14, k * 0.5, 0, TAU); ctx.fill(); });
+    ctx.fillStyle = '#fff'; [-1, 1].forEach((k) => { ctx.beginPath(); ctx.arc(cx + k * hr * 0.33, cy - hr * 0.2, hr * 0.14, 0, TAU); ctx.fill(); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(cx + k * hr * 0.33, cy - hr * 0.2, hr * 0.07, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff'; });
+    glow(ctx, cx, cy + hr * 0.45, hr * 0.7, 'rgba(255,40,40,.65)'); ctx.fillStyle = '#ff2a2a'; ctx.beginPath(); ctx.arc(cx, cy + hr * 0.45, hr * 0.16, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#3a2412'; ctx.beginPath(); ctx.ellipse(cx, cy + hr * 0.85, hr * 0.4, hr * 0.22, 0, 0, TAU); ctx.fill();
+  } },
+  { id: 'holly', name: 'Holly Pattern', draw(ctx, w, h) {
+    const r = rng(27), s = Math.min(w, h);
+    ctx.fillStyle = '#0f4a2e'; ctx.fillRect(0, 0, w, h);
+    const step = s * 0.14;
+    for (let y = 0; y < h + step; y += step) for (let x = 0; x < w + step; x += step) {
+      const ox = x + ((y / step) % 2 ? step / 2 : 0); ctx.save(); ctx.translate(ox, y); ctx.rotate((r() - 0.5) * 0.4);
+      ctx.fillStyle = '#1f8a50'; [-1, 1].forEach((k) => { ctx.beginPath(); ctx.ellipse(k * step * 0.14, 0, step * 0.16, step * 0.07, k * 0.5, 0, TAU); ctx.fill(); });
+      ctx.fillStyle = '#e8283f'; ctx.beginPath(); ctx.arc(0, step * 0.02, step * 0.05, 0, TAU); ctx.arc(step * 0.07, step * 0.07, step * 0.045, 0, TAU); ctx.fill(); ctx.restore();
+    }
+    const v = ctx.createRadialGradient(w / 2, h / 2, s * 0.2, w / 2, h / 2, Math.max(w, h) * 0.7); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.5)'); ctx.fillStyle = v; ctx.fillRect(0, 0, w, h);
+  } },
+  { id: 'cabin', name: 'Log Cabin', draw(ctx, w, h) {
+    const r = rng(28), s = Math.min(w, h);
+    grad(ctx, w, h, [[0, '#101c44'], [1, '#4f6fb5']]); stars(ctx, w, h, 100, r, h * 0.5);
+    hills(ctx, w, h * 0.7, s * 0.07, '#dfe9fb', r); hills(ctx, w, h * 0.84, s * 0.04, '#fff', r);
+    const x = w * 0.5, y = h * 0.84, cs = s * 0.42;
+    ctx.fillStyle = '#6b3f1f'; ctx.fillRect(x - cs / 2, y - cs * 0.55, cs, cs * 0.55); for (let i = 1; i < 5; i++) { ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x - cs / 2, y - cs * 0.55 + i * cs * 0.11, cs, 2); }
+    ctx.fillStyle = '#3a2412'; ctx.beginPath(); ctx.moveTo(x - cs * 0.6, y - cs * 0.52); ctx.lineTo(x, y - cs * 1.0); ctx.lineTo(x + cs * 0.6, y - cs * 0.52); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(x - cs * 0.6, y - cs * 0.52); ctx.lineTo(x, y - cs * 1.0); ctx.lineTo(x + cs * 0.6, y - cs * 0.52); ctx.lineTo(x + cs * 0.5, y - cs * 0.52); ctx.lineTo(x, y - cs * 0.9); ctx.lineTo(x - cs * 0.5, y - cs * 0.52); ctx.fill();
+    glow(ctx, x - cs * 0.2, y - cs * 0.3, cs * 0.3, 'rgba(255,190,80,.5)'); ctx.fillStyle = '#ffd166'; ctx.fillRect(x - cs * 0.3, y - cs * 0.38, cs * 0.2, cs * 0.18);
+    ctx.fillStyle = '#4a2a14'; ctx.fillRect(x + cs * 0.1, y - cs * 0.3, cs * 0.16, cs * 0.3);
+    ctx.fillStyle = '#4a4a55'; ctx.fillRect(x + cs * 0.25, y - cs * 1.0, cs * 0.09, cs * 0.25);
+    for (let i = 0; i < 4; i++) { ctx.fillStyle = `rgba(255,255,255,${0.35 - i * 0.07})`; ctx.beginPath(); ctx.arc(x + cs * 0.3 + i * cs * 0.04, y - cs * 1.08 - i * cs * 0.09, cs * (0.05 + i * 0.02), 0, TAU); ctx.fill(); }
+    pine(ctx, w * 0.12, h * 0.86, s * 0.3, { tiers: 3 }); pine(ctx, w * 0.88, h * 0.87, s * 0.34, { tiers: 3 });
+  } },
+  { id: 'goldstar', name: 'Golden Star Night', draw(ctx, w, h) {
+    const r = rng(29), s = Math.min(w, h);
+    grad(ctx, w, h, [[0, '#050a22'], [1, '#1b2a66']]); stars(ctx, w, h, 160, r);
+    const cx = w / 2, cy = h * 0.32;
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU; const g = ctx.createLinearGradient(cx, cy, cx + Math.cos(a) * s * 0.7, cy + Math.sin(a) * s * 0.7); g.addColorStop(0, 'rgba(255,220,120,.35)'); g.addColorStop(1, 'rgba(255,220,120,0)'); ctx.strokeStyle = g; ctx.lineWidth = s * 0.012; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * s * 0.7, cy + Math.sin(a) * s * 0.7); ctx.stroke(); }
+    glow(ctx, cx, cy, s * 0.4, 'rgba(255,210,100,.6)'); star5(ctx, cx, cy, s * 0.17, '#ffd166'); star5(ctx, cx, cy, s * 0.1, '#fff3c4');
+    hills(ctx, w, h * 0.88, s * 0.04, '#0b1a3d', r); for (let i = 0; i < 4; i++) pine(ctx, w * (0.15 + i * 0.23), h * 0.92, s * 0.3, { snow: false, a: '#08331f', b: '#0c4a2c' });
+  } },
+  { id: 'baubles', name: 'Hanging Baubles', draw(ctx, w, h) {
+    const r = rng(30), s = Math.min(w, h);
+    grad(ctx, w, h, [[0, '#7a0f26'], [1, '#2a0814']]);
+    const cols = ['#ffd166', '#e8283f', '#3ec97b', '#6ec1ff', '#b05cff', '#fff3c4'];
+    for (let i = 0; i < 9; i++) { const x = w * (0.08 + (i / 8) * 0.84), len = h * (0.15 + r() * 0.45), rad = s * (0.05 + r() * 0.035); ctx.strokeStyle = 'rgba(255,230,150,.7)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, len); ctx.stroke(); ball(ctx, x, len + rad * 1.2, rad, cols[i % cols.length]); }
+    stars(ctx, w, h, 40, r); glow(ctx, w / 2, h, s * 0.6, 'rgba(255,170,60,.25)');
+  } },
+  { id: 'cocoa', name: 'Hot Cocoa', draw(ctx, w, h) {
+    const r = rng(31), s = Math.min(w, h);
+    grad(ctx, w, h, [[0, '#3a2a4a'], [1, '#c9855f']]);
+    const cx = w / 2, cy = h * 0.6, cw = s * 0.34, ch = s * 0.3;
+    ctx.fillStyle = '#e8e2d6'; ctx.beginPath(); ctx.moveTo(cx - cw / 2, cy - ch / 2); ctx.lineTo(cx + cw / 2, cy - ch / 2); ctx.quadraticCurveTo(cx + cw / 2, cy + ch / 2, cx, cy + ch / 2); ctx.quadraticCurveTo(cx - cw / 2, cy + ch / 2, cx - cw / 2, cy - ch / 2); ctx.fill();
+    ctx.strokeStyle = '#e8e2d6'; ctx.lineWidth = s * 0.03; ctx.beginPath(); ctx.arc(cx + cw / 2, cy - ch * 0.05, ch * 0.22, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+    ctx.fillStyle = '#4a2a18'; ctx.beginPath(); ctx.ellipse(cx, cy - ch / 2, cw / 2, ch * 0.1, 0, 0, TAU); ctx.fill();
+    for (let i = 0; i < 6; i++) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx - cw * 0.3 + i * cw * 0.12, cy - ch / 2 + (i % 2) * 3, s * 0.03, 0, TAU); ctx.fill(); }
+    ctx.fillStyle = '#d7263d'; for (let i = 0; i < 4; i++) ctx.fillRect(cx - cw / 2 + cw * 0.1 + i * cw * 0.22, cy - ch * 0.1, cw * 0.1, ch * 0.25);
+    ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = s * 0.01; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(cx - cw * 0.2 + i * cw * 0.2, cy - ch * 0.6); ctx.bezierCurveTo(cx - cw * 0.3 + i * cw * 0.2, cy - ch * 0.9, cx - cw * 0.1 + i * cw * 0.2, cy - ch * 1.1, cx - cw * 0.2 + i * cw * 0.2, cy - ch * 1.5); ctx.stroke(); }
+    for (let i = 0; i < 60; i++) { ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.arc(r() * w, r() * h, 1 + r() * 2.5, 0, TAU); ctx.fill(); }
+  } },
+  { id: 'santahat', name: 'Santa Hat', draw(ctx, w, h) {
+    const r = rng(32), s = Math.min(w, h);
+    grad(ctx, w, h, [[0, '#1a5a3a'], [1, '#0a2e1e']]);
+    const cx = w / 2, cy = h * 0.5, hs = s * 0.5;
+    ctx.fillStyle = '#d7263d'; ctx.beginPath(); ctx.moveTo(cx - hs * 0.5, cy + hs * 0.2); ctx.quadraticCurveTo(cx - hs * 0.4, cy - hs * 0.7, cx + hs * 0.4, cy - hs * 0.55); ctx.quadraticCurveTo(cx + hs * 0.75, cy - hs * 0.35, cx + hs * 0.65, cy + hs * 0.05); ctx.lineTo(cx + hs * 0.5, cy + hs * 0.2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(cx, cy + hs * 0.22, hs * 0.58, hs * 0.13, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(cx + hs * 0.65, cy + hs * 0.02, hs * 0.13, 0, TAU); ctx.fill();
+    for (let i = 0; i < 100; i++) { ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.arc(r() * w, r() * h, 1 + r() * 3, 0, TAU); ctx.fill(); }
+    for (let i = 0; i < 6; i++) star5(ctx, r() * w, r() * h, s * 0.02, '#ffd166');
+  } },
 ];
 
 // Particle compositions reuse the Hand Particles engine's shape generators.
@@ -268,5 +395,16 @@ export async function getBackground(id, w, h, scale = 1, particleCount = 9000) {
   }
   if (cache.size > 12) cache.delete(cache.keys().next().value);
   cache.set(key, c);
+  return c;
+}
+
+/** Cover-fits a user's photo (already decoded) into a background canvas, darkened by `dim` (0..0.8). Stays on device. */
+export function photoBackground(img, w, h, scale = 1, dim = 0.25) {
+  const c = makeCanvas(w * scale, h * scale), ctx = c.getContext('2d'); ctx.scale(scale, scale);
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+  const k = Math.max(w / iw, h / ih); const dw = iw * k, dh = ih * k;
+  ctx.fillStyle = '#0a1230'; ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+  ctx.fillStyle = `rgba(5,9,28,${dim})`; ctx.fillRect(0, 0, w, h);
   return c;
 }

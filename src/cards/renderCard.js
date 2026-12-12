@@ -9,6 +9,12 @@ export const LAYOUTS = {
 };
 
 export const FONT = `"Noto Sans Arabic Local", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"`;
+export const FONT_SETS = {
+  modern: { body: `"Cairo", ${FONT}`, head: `"Cairo", ${FONT}` },
+  elegant: { body: `"Playfair Display", "Amiri", ${FONT}`, head: `"Playfair Display", "Amiri", ${FONT}` },
+  script: { body: `"Playfair Display", "Amiri", ${FONT}`, head: `"Great Vibes", "Amiri", cursive, ${FONT}` },
+  traditional: { body: `"Amiri", ${FONT}`, head: `"Amiri", ${FONT}` },
+};
 export const SERIF = `"Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Noto Sans Arabic Local", serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"`;
 
 const RTL_RE = /[֐-ࣿיִ-﷿ﹰ-﻿]/;
@@ -83,18 +89,25 @@ export function drawCard(ctx, state, bg, W, H) {
   const maxH = H - 2 * m - 2 * pad;
   const base = min * 0.052 * state.size;
   const showHeading = state.heading;
+  drawOverlays(ctx, state, W, H, min);
+  drawFrame(ctx, state.frame, W, H, min);
 
   const compute = (fs) => {
     const cache = new Map();
-    const fontOf = (px, weight = 400, serif = false) => `${weight} ${px}px ${serif ? SERIF : FONT}`;
+    const fset = FONT_SETS[state.font] || FONT_SETS.modern;
+    const fontOf = (px, weight = 400, head = false) => `${weight} ${px}px ${head ? fset.head : fset.body}`;
     const measureWith = (font) => (s) => { const k = font + '|' + ctx.direction + '|' + s; let v = cache.get(k); if (v == null) { ctx.font = font; v = ctx.measureText(s).width; cache.set(k, v); } return v; };
     const lh = fs * 1.42;
     const parts = [];
     let height = 0;
-    if (showHeading) {
-      let hf = Math.min(fs * 1.5, innerW / 11);
-      const f = fontOf(hf, 700, true);
-      parts.push({ kind: 'heading', font: f, lines: [{ t: 'Merry Christmas 2027', dir: 'ltr' }], lh: hf * 1.3, fs: hf, color: state.accent });
+    const ttl = (state.title ?? 'Merry Christmas 2027').trim();
+    if (showHeading && ttl) {
+      const hd = detectDir(ttl);
+      let hf = Math.min(fs * (state.font === 'script' ? 1.9 : 1.5), innerW / 8);
+      const wt = state.font === 'script' ? 400 : 700;
+      ctx.direction = hd;
+      while (hf > 6) { ctx.font = fontOf(hf, wt, true); if (ctx.measureText(ttl).width <= innerW) break; hf *= 0.94; }
+      parts.push({ kind: 'heading', font: fontOf(hf, wt, true), lines: [{ t: ttl, dir: hd }], lh: hf * 1.3, fs: hf, color: state.accent });
       height += hf * 1.3 + fs * 0.7;
     }
     const sf = fs * 0.86;
@@ -153,6 +166,7 @@ export function drawCard(ctx, state, bg, W, H) {
       y += part.kind === 'heading' ? fs * 0.7 : part.kind === 'to' ? fs * 0.4 : part.kind === 'message' ? fs * 0.5 : 0;
     }
   }
+  drawStickers(ctx, state.stickers, W, H, min);
   ctx.restore();
   return { fontSize: fs, baseSize: base, shrunk, tooSmall: fs < min * 0.017 };
 }
@@ -164,4 +178,58 @@ function roundRect(ctx, x, y, w, h, r) {
 function hexA(hex, a) {
   const h = hex.replace('#', ''); const n = parseInt(h.length === 3 ? h.split('').map((c) => c + c).join('') : h, 16);
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+
+function srng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+function drawOverlays(ctx, st, W, H, min) {
+  if (st.vignette) {
+    const v = ctx.createRadialGradient(W / 2, H / 2, min * 0.3, W / 2, H / 2, Math.hypot(W, H) * 0.55);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  }
+  if (st.snow) { const r = srng(5); ctx.fillStyle = '#fff'; for (let i = 0; i < 90; i++) { ctx.globalAlpha = 0.4 + r() * 0.5; ctx.beginPath(); ctx.arc(r() * W, r() * H, min * (0.003 + r() * 0.007), 0, 6.283); ctx.fill(); } ctx.globalAlpha = 1; }
+  if (st.sparkle) {
+    const r = srng(9); ctx.fillStyle = '#ffe9a6';
+    for (let i = 0; i < 28; i++) { const x = r() * W, y = r() * H, q = min * (0.008 + r() * 0.014); ctx.globalAlpha = 0.5 + r() * 0.5; ctx.beginPath(); ctx.moveTo(x, y - q * 2); ctx.quadraticCurveTo(x, y, x + q * 2, y); ctx.quadraticCurveTo(x, y, x, y + q * 2); ctx.quadraticCurveTo(x, y, x - q * 2, y); ctx.quadraticCurveTo(x, y, x, y - q * 2); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  }
+}
+
+function drawFrame(ctx, kind, W, H, min) {
+  if (!kind || kind === 'none') return;
+  const b = min * 0.022, lw = Math.max(2, min * 0.006);
+  ctx.save();
+  if (kind === 'gold') {
+    const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#fff3c4'); g.addColorStop(0.5, '#d9a441'); g.addColorStop(1, '#fff3c4');
+    ctx.strokeStyle = g; ctx.lineWidth = lw * 1.6; ctx.strokeRect(b, b, W - 2 * b, H - 2 * b); ctx.lineWidth = lw * 0.7; ctx.strokeRect(b * 2, b * 2, W - 4 * b, H - 4 * b);
+    ctx.fillStyle = g; [[b * 2, b * 2], [W - b * 2, b * 2], [b * 2, H - b * 2], [W - b * 2, H - b * 2]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, b * 0.9, 0, 6.283); ctx.fill(); });
+  } else if (kind === 'candy') {
+    const w = b * 1.8; ctx.lineWidth = w; ctx.strokeStyle = '#fff'; ctx.strokeRect(w / 2, w / 2, W - w, H - w);
+    ctx.strokeStyle = '#d7263d'; ctx.setLineDash([w * 1.1, w * 1.1]); ctx.strokeRect(w / 2, w / 2, W - w, H - w); ctx.setLineDash([]);
+  } else if (kind === 'lights') {
+    ctx.strokeStyle = '#243'; ctx.lineWidth = 2; ctx.strokeRect(b, b, W - 2 * b, H - 2 * b);
+    const cols = ['#ff4d5e', '#ffd166', '#4cd9a0', '#6ec1ff']; const step = min * 0.07; let i = 0;
+    const bulb = (x, y) => { const c = cols[i++ % 4]; const g = ctx.createRadialGradient(x, y, 0, x, y, b * 1.6); g.addColorStop(0, c); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(x - b * 1.6, y - b * 1.6, b * 3.2, b * 3.2); ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, b * 0.55, 0, 6.283); ctx.fill(); };
+    for (let x = b; x <= W - b; x += step) { bulb(x, b); bulb(x, H - b); }
+    for (let y = b + step; y < H - b; y += step) { bulb(b, y); bulb(W - b, y); }
+  } else if (kind === 'holly') {
+    const r = srng(3), step = min * 0.05;
+    const leaf = (x, y, a) => { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = r() > 0.5 ? '#1f8a50' : '#146b3a'; ctx.beginPath(); ctx.ellipse(0, 0, b * 1.2, b * 0.5, 0, 0, 6.283); ctx.fill(); ctx.restore(); };
+    const berry = (x, y) => { ctx.fillStyle = '#e8283f'; ctx.beginPath(); ctx.arc(x, y, b * 0.4, 0, 6.283); ctx.fill(); };
+    for (let x = 0; x <= W; x += step) { [b * 1.1, H - b * 1.1].forEach((y) => { leaf(x, y, (r() - 0.5) * 1.2); if (r() > 0.7) berry(x + step / 2, y); }); }
+    for (let y = 0; y <= H; y += step) { [b * 1.1, W - b * 1.1].forEach((x) => { leaf(x, y, Math.PI / 2 + (r() - 0.5) * 1.2); if (r() > 0.7) berry(x, y + step / 2); }); }
+  } else if (kind === 'snow') {
+    const r = srng(4); ctx.fillStyle = '#fff';
+    for (let x = 0; x <= W; x += min * 0.035) { const q = b * (0.6 + r() * 1.2); ctx.beginPath(); ctx.arc(x, 0, q, 0, 6.283); ctx.fill(); ctx.beginPath(); ctx.arc(x, H, q * 0.8, 0, 6.283); ctx.fill(); }
+    for (let y = 0; y <= H; y += min * 0.035) { const q = b * (0.4 + r()); ctx.beginPath(); ctx.arc(0, y, q, 0, 6.283); ctx.fill(); ctx.beginPath(); ctx.arc(W, y, q, 0, 6.283); ctx.fill(); }
+  }
+  ctx.restore();
+}
+
+export const STICKER_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+export function stickerPx(min, scale) { return min * 0.12 * scale; }
+function drawStickers(ctx, list, W, H, min) {
+  if (!list || !list.length) return;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'ltr'; ctx.shadowColor = 'transparent';
+  for (const k of list) { ctx.font = `${stickerPx(min, k.s)}px ${STICKER_FONT}`; ctx.fillText(k.e, k.x * W, k.y * H); }
 }

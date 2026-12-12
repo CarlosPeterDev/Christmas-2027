@@ -1,22 +1,17 @@
-import { useRef } from 'react';
-import { useFullscreen } from '../lib/fullscreen';
+import { useT } from '../lib/i18n';
+import { FullscreenButton, SoundButton } from './Toolbar';
 
-/** Shared page frame for every section: Back button, title, fullscreen control. */
-export default function Screen({ title, onBack, backLabel = 'Back', fullscreen = true, extra, children, bodyClass = '' }) {
-  const ref = useRef(null);
-  const fs = useFullscreen(ref);
+/** Shared page frame: Back button, title, sound + whole-site fullscreen. */
+export default function Screen({ title, onBack, backLabel, fullscreen = true, sound = false, extra, children, bodyClass = '' }) {
+  const { t, dir } = useT();
   return (
-    <section ref={ref} className={`screen${fs.active ? ' pseudo-fs' : ''}`} aria-label={title}>
+    <section className="screen" aria-label={title}>
       <header className="screen-bar">
-        <button className="btn btn-sm" onClick={onBack} aria-label={`${backLabel}`}>‹ {backLabel}</button>
+        <button className="btn btn-sm" onClick={onBack}><span aria-hidden="true">{dir === 'rtl' ? '›' : '‹'}</span> {backLabel || t('back')}</button>
         <h2>{title}</h2>
         {extra}
-        {fullscreen && (
-          <button className="btn btn-sm btn-icon" onClick={fs.toggle} aria-pressed={fs.active}
-            aria-label={fs.active ? 'Exit fullscreen' : 'Enter fullscreen'} title={fs.active ? 'Exit fullscreen' : 'Fullscreen'}>
-            {fs.active ? '⤡' : '⛶'}
-          </button>
-        )}
+        {sound && <SoundButton />}
+        {fullscreen && <FullscreenButton />}
       </header>
       <div className={`screen-body ${bodyClass}`}>{children}</div>
     </section>

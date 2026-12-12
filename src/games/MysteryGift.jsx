@@ -1,8 +1,11 @@
 import { useMemo, useState } from 'react';
 import { BANK, ROUNDS } from './mysteryBank';
+import { AR } from './mysteryBankAr';
 import { getItem, updateBest } from '../lib/storage';
+import { useT } from '../lib/i18n';
+import { sfx } from '../lib/sound';
 
-const LEVELS = [['Easy', 1], ['Medium', 2], ['Hard', 3]];
+const LEVELS = [['easy', 1], ['medium', 2], ['hard', 3]];
 
 function shuffle(a) {
   const r = [...a];
@@ -20,6 +23,9 @@ function buildRound(level) {
 }
 
 export default function MysteryGift() {
+  const { t, lang } = useT();
+  // Localised view of a gift (answer and clues) from the bank.
+  const loc = (g) => (lang === 'ar' && AR[g.answer] ? { answer: AR[g.answer].answer, clues: AR[g.answer].clues } : { answer: g.answer, clues: g.clues });
   const [level, setLevel] = useState(null);
   const [qs, setQs] = useState([]);
   const [i, setI] = useState(0);
@@ -39,14 +45,14 @@ export default function MysteryGift() {
   const choose = (opt) => {
     if (open) return;
     setPicked(opt);
-    if (opt === q.answer) setScore((s) => s + maxPts);
-    else { setShake(true); setTimeout(() => setShake(false), 500); }
+    if (opt === q.answer) { setScore((s) => s + maxPts); sfx('right'); }
+    else { sfx('wrong'); setShake(true); setTimeout(() => setShake(false), 500); }
   };
   const next = () => {
     if (i + 1 >= qs.length) {
       const total = score;
       const r = updateBest('best.mystery', total);
-      setBest(r.best); setNewBest(r.isNew); setDone(true);
+      sfx('win'); setBest(r.best); setNewBest(r.isNew); setDone(true);
     } else { setI(i + 1); setClues(1); setPicked(null); }
   };
 
@@ -54,11 +60,11 @@ export default function MysteryGift() {
     return (
       <div className="mystery">
         <div className="center-note" style={{ margin: 0 }}>
-          <h3>Guess What’s Inside 🎁</h3>
-          <p>Read the clues, then pick what’s in the wrapped gift. Fewer clues = more points. {ROUNDS} gifts per game.</p>
-          <p className="note" style={{ margin: '.6rem 0' }}>Best total: {best ?? '—'}{best != null ? ' pts' : ''} (max {ROUNDS * 3})</p>
+          <h3>{t('mTitle')}</h3>
+          <p>{t('mIntro', { n: ROUNDS })}</p>
+          <p className="note" style={{ margin: '.6rem 0' }}>{t('mBestTotal', { v: best ?? '—', m: ROUNDS * 3 })}</p>
           <div className="seg" role="group" aria-label="Choose difficulty">
-            {LEVELS.map(([n, v]) => <button key={v} aria-pressed="false" onClick={() => startGame(v)}>{n}</button>)}
+            {LEVELS.map(([n, v]) => <button key={v} aria-pressed="false" onClick={() => startGame(v)}>{t(n)}</button>)}
           </div>
         </div>
       </div>
@@ -69,11 +75,11 @@ export default function MysteryGift() {
     return (
       <div className="mystery">
         <div className="center-note" style={{ margin: 0 }}>
-          <h3>{score >= ROUNDS * 2 ? 'Wonderful guessing! 🌟' : 'All unwrapped! 🎄'}</h3>
-          <p>You scored <b>{score}</b> / {ROUNDS * 3}{newBest ? ' — a new best! 🎉' : ''}</p>
+          <h3>{score >= ROUNDS * 2 ? t('wonderful') : t('allUnwrapped')}</h3>
+          <p>{t('youScoredOf', { n: score, m: ROUNDS * 3 })}{newBest ? t('newBest') : ''}</p>
           <div className="controls" style={{ marginTop: '1rem' }}>
-            <button className="btn btn-primary" onClick={() => startGame(level)}>Play again</button>
-            <button className="btn" onClick={() => setLevel(null)}>Change difficulty</button>
+            <button className="btn btn-primary" onClick={() => startGame(level)}>{t('playAgain')}</button>
+            <button className="btn" onClick={() => setLevel(null)}>{t('changeDifficulty')}</button>
           </div>
         </div>
       </div>
@@ -84,9 +90,9 @@ export default function MysteryGift() {
   return (
     <div className="mystery">
       <div className="hud" style={{ width: 'min(34rem,100%)' }}>
-        <span>Gift <b>{i + 1}</b>/{qs.length}</span>
-        <span>Points <b>{score}</b></span>
-        <span>{LEVELS.find((l) => l[1] === level)[0]}</span>
+        <span>{t('gift')} <b>{i + 1}</b>/{qs.length}</span>
+        <span>{t('points')} <b>{score}</b></span>
+        <span>{t(LEVELS.find((l) => l[1] === level)[0])}</span>
       </div>
       <div className={`gift-box${open ? ' open' : ''}${shake ? ' shake' : ''}`} aria-hidden="true">
         <div className="prize">{q.emoji}</div>
@@ -95,18 +101,18 @@ export default function MysteryGift() {
         <div className="bow">🎀</div>
       </div>
       <ol className="clues" aria-label="Clues">
-        {q.clues.slice(0, clues).map((c, k) => <li key={k}><b>Clue {k + 1}:</b>{c}</li>)}
+        {loc(q).clues.slice(0, clues).map((c, k) => <li key={k}><b>{t('clue', { n: k + 1 })}</b>{c}</li>)}
       </ol>
-      {!open && clues < q.clues.length && <button className="btn btn-sm" onClick={() => setClues(clues + 1)}>💡 Another clue (−1 pt)</button>}
+      {!open && clues < q.clues.length && <button className="btn btn-sm" onClick={() => setClues(clues + 1)}>{t('anotherClue')}</button>}
       <div className="options" role="group" aria-label="Possible answers">
         {q.options.map((o) => (
-          <button key={o} className={`opt${open && o === q.answer ? ' right' : ''}${open && o === picked && o !== q.answer ? ' wrong' : ''}`} disabled={open} onClick={() => choose(o)}>{o}</button>
+          <button key={o} className={`opt${open && o === q.answer ? ' right' : ''}${open && o === picked && o !== q.answer ? ' wrong' : ''}`} disabled={open} onClick={() => choose(o)}>{loc(BANK.find((b) => b.answer === o)).answer}</button>
         ))}
       </div>
       {open && (
         <div role="status" className="controls" style={{ flexDirection: 'column', alignItems: 'center' }}>
-          <p>{right ? `🎉 Yes! It’s a ${q.answer.toLowerCase()}! +${maxPts} pt${maxPts > 1 ? 's' : ''}` : `Not quite — it was ${q.emoji} ${q.answer.toLowerCase()}.`}</p>
-          <button className="btn btn-primary" onClick={next}>{i + 1 >= qs.length ? 'See score' : 'Next gift ›'}</button>
+          <p>{right ? t('mYes', { a: loc(q).answer, p: maxPts }) : t('mNo', { a: `${q.emoji} ${loc(q).answer}` })}</p>
+          <button className="btn btn-primary" onClick={next}>{i + 1 >= qs.length ? t('seeScore') : t('nextGift')}</button>
         </div>
       )}
     </div>

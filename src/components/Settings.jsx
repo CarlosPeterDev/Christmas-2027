@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { QUALITY_LEVELS, detectQuality } from '../lib/quality';
 import { clearAll } from '../lib/storage';
 import { offlineStatus } from '../lib/offline';
+import { useT } from '../lib/i18n';
 
 export default function Settings({ quality, onQuality, onClose }) {
+  const { t } = useT();
   const [off, setOff] = useState(null);
   const [msg, setMsg] = useState('');
   useEffect(() => { offlineStatus().then(setOff); }, []);
@@ -13,39 +15,39 @@ export default function Settings({ quality, onQuality, onClose }) {
     return () => window.removeEventListener('keydown', k);
   }, [onClose]);
   const clear = () => {
-    if (!window.confirm('Clear all saved scores, preferences and card drafts on this device?')) return;
+    if (!window.confirm(t('clearConfirm'))) return;
     const n = clearAll();
     onQuality('auto');
-    setMsg(n ? 'Saved data cleared.' : 'Nothing was saved yet.');
+    setMsg(n ? t('cleared') : t('nothingSaved'));
   };
   return (
-    <div className="modal fixed" role="dialog" aria-modal="true" aria-label="Settings" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="modal fixed" role="dialog" aria-modal="true" aria-label={t('settings')} onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal-card">
-        <h3>Settings</h3>
+        <h3>{t('settings')}</h3>
         <div className="field">
-          <label htmlFor="q">Graphics quality</label>
+          <label htmlFor="q">{t('quality')}</label>
           <select id="q" className="input" value={quality} onChange={(e) => onQuality(e.target.value)}>
-            {QUALITY_LEVELS.map((q) => <option key={q.id} value={q.id}>{q.label}{q.id === 'auto' ? ` (now: ${detectQuality()})` : ''}</option>)}
+            {QUALITY_LEVELS.map((q) => <option key={q.id} value={q.id}>{t(q.id)}{q.id === 'auto' ? ` ${t('nowQ', { q: t(detectQuality()) })}` : ''}</option>)}
           </select>
-          <p className="note">Applies to snow and the Hand Particles Studio. Lower is better for older phones.</p>
+          <p className="note">{t('qualityNote')}</p>
         </div>
         <div className="field">
-          <span className="lbl">Offline status</span>
-          {!off ? <p className="note">Checking…</p> : !off.supported ? (
-            <p className="note">This browser can’t cache the site for offline use.</p>
+          <span className="lbl">{t('offlineStatus')}</span>
+          {!off ? <p className="note">{t('checking')}</p> : !off.supported ? (
+            <p className="note">{t('noCache')}</p>
           ) : (
             <ul>
-              <li>{off.core ? '✅' : '⏳'} Home, 4 mini-games and card creator: {off.core ? 'saved for offline use' : 'not saved yet (finishes after the first full online load)'}</li>
-              <li>{off.studio ? '✅' : '➖'} Hand Particles Studio: {off.studio ? 'saved for offline use' : 'camera-tracking files are saved the first time you use the camera while online'}</li>
+              <li>{off.core ? '✅' : '⏳'} {off.core ? t('offCore') : t('offCoreNo')}</li>
+              <li>{off.studio ? '✅' : '➖'} {off.studio ? t('offStudio') : t('offStudioNo')}</li>
             </ul>
           )}
         </div>
         <div className="field">
-          <span className="lbl">Your data</span>
-          <p className="note">Best scores, quality choice and your card draft are stored only in this browser. Nothing is uploaded; camera video never leaves your device.</p>
-          <div className="row"><button className="btn btn-red btn-sm" onClick={clear}>Clear saved data</button>{msg && <span className="note" role="status">{msg}</span>}</div>
+          <span className="lbl">{t('yourData')}</span>
+          <p className="note">{t('dataNote')}</p>
+          <div className="row"><button className="btn btn-red btn-sm" onClick={clear}>{t('clearData')}</button>{msg && <span className="note" role="status">{msg}</span>}</div>
         </div>
-        <button className="btn btn-primary" onClick={onClose}>Done</button>
+        <button className="btn btn-primary" onClick={onClose}>{t('done')}</button>
       </div>
     </div>
   );

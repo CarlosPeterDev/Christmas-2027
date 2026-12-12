@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getItem, setItem, updateBest } from '../lib/storage';
+import { useT } from '../lib/i18n';
+import { sfx } from '../lib/sound';
 
 export default function ReactionTest() {
+  const { t } = useT();
   const [state, setState] = useState('idle'); // idle | waiting | go | early | result
   const [last, setLast] = useState(null);
   const [best, setBest] = useState(() => getItem('best.reaction', null));
@@ -17,13 +20,13 @@ export default function ReactionTest() {
   const begin = useCallback(() => {
     clearTimeout(timer.current);
     setState('waiting'); setIsBest(false);
-    timer.current = setTimeout(() => { goAt.current = performance.now(); setState('go'); }, 1500 + Math.random() * 3500);
+    timer.current = setTimeout(() => { goAt.current = performance.now(); sfx('go'); setState('go'); }, 1500 + Math.random() * 3500);
   }, []);
 
   const press = useCallback((ts) => {
     const s = stateRef.current;
     if (s === 'idle' || s === 'result' || s === 'early') return begin();
-    if (s === 'waiting') { clearTimeout(timer.current); setState('early'); return undefined; }
+    if (s === 'waiting') { clearTimeout(timer.current); sfx('early'); setState('early'); return undefined; }
     if (s === 'go') {
       const ms = Math.max(1, Math.round((ts ?? performance.now()) - goAt.current));
       setLast(ms);
@@ -43,11 +46,11 @@ export default function ReactionTest() {
 
   const avg = history.length ? Math.round(history.reduce((a, b) => a + b, 0) / history.length) : null;
   const text = {
-    idle: ['Ready, Santa?', 'Tap (or press Space) to start. When the screen turns green, tap as fast as you can!'],
-    waiting: ['Wait for green…', "Don't tap yet!"],
-    go: ['GO! 🎄', 'Tap now!'],
-    early: ['Too soon! 🙈', 'You tapped before green. Tap to try again.'],
-    result: [`${last} ms`, isBest ? 'New personal best! 🎉 Tap to go again.' : 'Tap to try again.'],
+    idle: [t('rReady'), t('rReadySub')],
+    waiting: [t('rWait'), t('rWaitSub')],
+    go: [t('rGo'), t('rGoSub')],
+    early: [t('rEarly'), t('rEarlySub')],
+    result: [`${last} ms`, isBest ? t('rBest') : t('rAgain')],
   }[state];
 
   return (
@@ -56,8 +59,8 @@ export default function ReactionTest() {
         <span className="big">{text[0]}</span>
         <span className="sub">{text[1]}</span>
         <span className="chips">
-          <span className="chip">Best: {best != null ? `${best} ms` : '—'}</span>
-          <span className="chip">Avg (last {history.length || 0}): {avg != null ? `${avg} ms` : '—'}</span>
+          <span className="chip">{t('rChipBest', { v: best != null ? `${best} ms` : '—' })}</span>
+          <span className="chip">{t('rChipAvg', { n: history.length || 0, v: avg != null ? `${avg} ms` : '—' })}</span>
         </span>
       </button>
     </div>

@@ -5,6 +5,7 @@ import Settings from './components/Settings';
 import ErrorBoundary from './components/ErrorBoundary';
 import Loading from './components/Loading';
 import { useHashRoute } from './lib/useHashRoute';
+import { LangProvider } from './lib/i18n';
 import { loadQualityPref, resolveQuality, saveQualityPref } from './lib/quality';
 
 // Every section is its own chunk; Three.js and MediaPipe only load inside the Studio chunk.
@@ -16,7 +17,7 @@ function introSeen() {
   try { return sessionStorage.getItem('xmas27:intro') === '1'; } catch { return false; }
 }
 
-export default function App() {
+function Inner() {
   const [route, go] = useHashRoute();
   const [showIntro, setShowIntro] = useState(() => !introSeen());
   const [settings, setSettings] = useState(false);
@@ -46,4 +47,8 @@ export default function App() {
       {settings && <Settings quality={qualityPref} onQuality={changeQuality} onClose={() => setSettings(false)} />}
     </>
   );
+}
+
+export default function App() {
+  return <LangProvider><Inner /></LangProvider>;
 }

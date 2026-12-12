@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES, pick } from './wheelData';
+import { AR } from './wheelDataAr';
+import { useT } from '../lib/i18n';
+import { sfx } from '../lib/sound';
 import { getItem, setItem } from '../lib/storage';
 import { prefersReducedMotion } from '../lib/quality';
 
@@ -11,6 +14,7 @@ const ANG = 360 / N;
 function polar(r, deg) { const a = ((deg - 90) * Math.PI) / 180; return [50 + r * Math.cos(a), 50 + r * Math.sin(a)]; }
 
 export default function ChristmasWheel() {
+  const { t, lang } = useT();
   const [rot, setRot] = useState(0);
   const [spinning, setSpinning] = useState(false);
   const [result, setResult] = useState(null);
@@ -40,7 +44,9 @@ export default function ChristmasWheel() {
     setResult(null); setSpinning(true); setRot(next);
     timer.current = setTimeout(() => {
       const seg = SEGS[idx];
-      setResult({ cat: seg, text: pick(seg.items) });
+      const loc = lang === 'ar' && AR[seg.id] ? AR[seg.id] : seg;
+      setResult({ cat: { ...seg, name: loc.name }, text: pick(loc.items) });
+      sfx('win');
       setSpinning(false);
       const n = spins + 1; setSpins(n); setItem('wheel.spins', n);
       if (!reduced) {
@@ -56,7 +62,7 @@ export default function ChristmasWheel() {
         <svg viewBox="0 0 100 100" className="wheel-pointer-svg" aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 2, pointerEvents: 'none' }}>
           <polygon points="46,0.5 54,0.5 50,9" fill="#fff3c4" stroke="#8a6218" strokeWidth="0.8" />
         </svg>
-        <svg viewBox="0 0 100 100" role="img" aria-label="Christmas wheel with six surprise categories">
+        <svg viewBox="0 0 100 100" role="img" aria-label={t('gWheel')}>
           <circle cx="50" cy="50" r="49.5" fill="#fff3c4" />
           <g className="wheel-rot" style={{ transform: `rotate(${rot}deg)`, transitionDuration: prefersReducedMotion() ? '.6s' : undefined }}>
             {slices.map(({ s, d, tx, ty, mid }, i) => (
@@ -71,7 +77,7 @@ export default function ChristmasWheel() {
           <circle cx="50" cy="50" r="49.5" fill="none" stroke="#fff3c4" strokeWidth="1.4" />
           {Array.from({ length: N }, (_, i) => { const [x, y] = polar(49.5, i * ANG); return <circle key={i} cx={x} cy={y} r="1" fill="#ffd166" />; })}
         </svg>
-        <button className="wheel-hub" onClick={spin} disabled={spinning} aria-label="Spin the wheel">{spinning ? '…' : 'SPIN'}</button>
+        <button className="wheel-hub" onClick={spin} disabled={spinning} aria-label={t('spin')}>{spinning ? '…' : t('spin')}</button>
       </div>
       <div style={{ width: 'min(23rem,100%)' }} aria-live="polite">
         {result ? (
@@ -80,13 +86,13 @@ export default function ChristmasWheel() {
             <div className="cat" aria-hidden="true">{result.cat.icon}</div>
             <h3>{result.cat.name}</h3>
             <p>{result.text}</p>
-            <button className="btn btn-primary btn-sm" style={{ marginTop: '.8rem' }} onClick={spin}>Spin again</button>
+            <button className="btn btn-primary btn-sm" style={{ marginTop: '.8rem' }} onClick={spin}>{t('spinAgain')}</button>
           </div>
         ) : (
           <div className="center-note" style={{ padding: '.5rem' }}>
-            <h3>{spinning ? 'Round and round…' : 'Give it a spin!'}</h3>
-            <p>Tap SPIN for a harmless surprise: a joke, a fact, a challenge or a little kindness. Just for fun — nothing is won or lost.</p>
-            <p className="note" style={{ marginTop: '.4rem' }}>{spins ? `${spins} spin${spins === 1 ? '' : 's'} so far` : ''}</p>
+            <h3>{spinning ? t('wheelSpinning') : t('wheelGive')}</h3>
+            <p>{t('wheelText')}</p>
+            <p className="note" style={{ marginTop: '.4rem' }}>{spins ? t('spinsSoFar', { n: spins }) : ''}</p>
           </div>
         )}
       </div>

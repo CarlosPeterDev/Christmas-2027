@@ -9,7 +9,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/amiri": "^5.3.1",
+    "@fontsource/cairo": "^5.3.1",
+    "@fontsource/great-vibes": "^5.3.1",
     "@fontsource/noto-sans-arabic": "^5.3.1",
+    "@fontsource/playfair-display": "^5.3.1",
     "@mediapipe/hands": "^0.4.1675469240",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
