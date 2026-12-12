@@ -377,3 +377,19 @@ html[dir='rtl'] .hud, html[dir='rtl'] .clues li b { direction: rtl; }
 @keyframes rot { 0%, 20% { transform: rotate(var(--from)); } 60%, 100% { transform: rotate(var(--to)); } }
 .modal-card { max-height: 88dvh; overflow-y: auto; }
 .guide-table { grid-template-columns: 1fr 1fr; }
+
+/* Phones in landscape: compact, three tiles in one row, nothing overlapping */
+@media (orientation: landscape) and (max-height: 560px) {
+  .home { padding-top: calc(var(--safe-t) + .5rem); padding-bottom: calc(var(--safe-b) + .5rem); }
+  .home-head { margin-top: .1rem; }
+  .home-head h1 { font-size: clamp(1.5rem, 6.5vh, 2.3rem); }
+  .dest-grid { grid-template-columns: repeat(3, 1fr) !important; gap: .6rem; margin: .6rem 0; }
+  .dest.studio { grid-column: auto !important; }
+  .dest { min-height: 0; padding: .7rem .8rem; justify-content: center; }
+  .dest .emoji { font-size: 2.2rem; top: .4rem; right: .6rem; opacity: .55; }
+  .dest h2 { font-size: clamp(1rem, 4.6vh, 1.3rem); }
+  .dest .go { margin-top: .1rem; font-size: .9rem; }
+  .top-tools { gap: .3rem; }
+  .home-extra { padding: .5rem .7rem; gap: .5rem; }
+  .home-foot { margin-top: .3rem; }
+}

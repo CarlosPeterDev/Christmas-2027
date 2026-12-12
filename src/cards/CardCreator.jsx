@@ -28,7 +28,7 @@ function loadDraft() {
 export default function CardCreator({ onBack, quality }) {
   const { t, lang } = useT();
   const [s, setS] = useState(loadDraft);
-  const [tab, setTab] = useState(null);
+  const [tab, setTab] = useState(() => { try { return window.matchMedia('(orientation: landscape) and (min-width: 640px)').matches ? 'text' : null; } catch { return null; } });
   const [info, setInfo] = useState(null);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState('');
