@@ -1,0 +1,63 @@
+name: Capture Ad Footage (Playwright)
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: "Optional deployed URL (leave blank to build & serve locally)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  capture-footage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install project dependencies
+        run: npm ci
+
+      - name: Build project
+        run: npm run build
+
+      - name: Install Playwright & Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium --with-deps
+
+      - name: Run Playwright capture suite
+        env:
+          TARGET_URL: ${{ inputs.target_url }}
+        run: |
+          mkdir -p ad-captures/landscape ad-captures/portrait
+          if [ -z "$TARGET_URL" ]; then
+            npx vite preview --port 4173 --host 127.0.0.1 &
+            SERVER_PID=$!
+            sleep 4
+            export CAPTURE_URL="http://127.0.0.1:4173"
+          else
+            export CAPTURE_URL="$TARGET_URL"
+          fi
+          node scripts/capture-ad-footage.mjs
+          if [ -n "${SERVER_PID:-}" ]; then
+            kill $SERVER_PID || true
+          fi
+
+      - name: Upload captured footage artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: christmas-2027-ad-footage
+          path: ad-captures/
+          retention-days: 14
