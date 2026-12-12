@@ -124,13 +124,13 @@ export function sampleParts(spec, { count, rand, targetH = 3.9, maxW = 6.2, dept
     }
   }
 
-  const step = 0.3;
+  const step = 0.12;
   let n = 0;
   parts.forEach((part, pi) => {
     const list = lists[pi];
     if (list.length === 0) return;
     const from = limitGap(part.from || DIRS[pi % DIRS.length]);
-    const delay = 0.55 + pi * step;
+    const delay = 0.12 + pi * step;
     for (let j = 0; j < counts[pi]; j++) {
       const idx = list[Math.floor(rand() * list.length)];
       const x = idx % cw;
@@ -628,5 +628,36 @@ export function sleighSpec() {
         from: [0, 3.6, 0],
       },
     ],
+  };
+}
+
+// Golden five-point star: glowing back, bright body, pale core and a few sparkles (4 pieces).
+export function starSpec() {
+  const star = (c, cx, cy, R, r, fill, rot = -Math.PI / 2) => {
+    c.beginPath();
+    for (let i = 0; i < 10; i++) { const a = rot + (i * Math.PI) / 5; const rr = i % 2 ? r : R; c.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
+    c.closePath(); c.fillStyle = fill; c.fill();
+  };
+  return {
+    parts: [
+      { draw: (c) => star(c, 256, 270, 236, 100, '#d9962b'), from: [0, 0, -0.9] },
+      { draw: (c) => { const g = c.createLinearGradient(100, 60, 400, 460); g.addColorStop(0, '#fff0a8'); g.addColorStop(1, '#ffc233'); star(c, 256, 270, 214, 90, g); }, from: [0.5, 0.5, 0.3] },
+      { draw: (c) => star(c, 256, 270, 96, 42, '#fffbe0'), from: [0, 0, 0.8] },
+      { draw: (c) => { [[70, 70], [446, 90], [60, 420], [450, 440]].forEach(([x, y]) => { star(c, x, y, 26, 7, '#ffffff', 0); }); }, from: [0, 0, 0.5] },
+    ],
+  };
+}
+
+// Any emoji as a single particle picture (used for the extra shapes).
+export function emojiSpec(ch) {
+  return {
+    parts: [{
+      draw: (c) => {
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.font = '400px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif';
+        c.fillText(ch, 256, 276);
+      },
+      from: [0, 0, 0.7],
+    }],
   };
 }

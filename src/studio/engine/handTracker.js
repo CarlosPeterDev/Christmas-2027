@@ -127,6 +127,12 @@ export class HandTrackerService {
 
     return {
       fingersUp,
+      up,
+      thumbOut,
+      pinchNorm,
+      palmScale,
+      thumbPt: { x: thumbTip.x, y: thumbTip.y },
+      indexPt: { x: indexTip.x, y: indexTip.y },
       indexOnly,
       tipNX: 1 - indexTip.x,
       tipNY: indexTip.y,
@@ -216,8 +222,10 @@ export class HandTrackerService {
     this.prevPalm = { x: primary.cx, y: primary.cy };
 
     let twoHandScale = 1;
+    let colorKey = 0; // fingers shown by the other hand (1-5) pick the colour
     if (hands.length >= 2) {
       const secondary = this.analyzeHand(hands[1]);
+      colorKey = Math.min(5, Math.max(0, secondary.fingersUp));
       const span = Math.hypot(primary.cx - secondary.cx, primary.cy - secondary.cy);
       twoHandScale = Math.min(1.85, Math.max(0.65, span * 2.4));
     }
@@ -236,16 +244,38 @@ export class HandTrackerService {
     } else if (nowMs - this.lastClosedTime > 1000) {
       this.wasClosedOrPartial = false;
     }
+    // A fast open palm (waving it quickly) also makes a burst.
+    if (!burstTriggered && primary.isOpenPalm && velocity > 1.0 && nowMs - (this.lastBurst || 0) > 1200) burstTriggered = true;
+    if (burstTriggered) this.lastBurst = nowMs;
     this.prevFingersUp = primary.fingersUp;
 
+    // Gesture recognition. One hand: finger count / fist / pointing / a few hand signs.
+    // Two hands: total fingers 6-10 pick more shapes; two hands forming a heart make a heart.
     let rawGesture = 'trail';
-    if (primary.isFist) rawGesture = 'sleigh';
+    const [u1, u2, u3, u4] = primary.up;
+    let total = primary.fingersUp;
+    let heart = false;
+    let second = null;
+    if (hands.length >= 2) {
+      second = this.analyzeHand(hands[1]);
+      total += second.fingersUp;
+      const near = (a, b2) => Math.hypot(a.x - b2.x, a.y - b2.y) / Math.max(0.04, primary.palmScale);
+      heart = near(primary.indexPt, second.indexPt) < 0.9 && near(primary.thumbPt, second.thumbPt) < 0.9 && primary.fingersUp <= 3 && second.fingersUp <= 3;
+    }
+    const curled = !u2 && !u3 && !u4;
+    if (heart) rawGesture = 'heart';
+    else if (hands.length < 2 && primary.pinchNorm < 0.3 && curled && !u1) rawGesture = 'heart'; // finger heart
+    else if (hands.length < 2 && primary.pinchNorm < 0.3 && u2 && u3 && u4) rawGesture = 'ok';
+    else if (hands.length < 2 && u1 && u4 && !u2 && !u3) rawGesture = 'rock';
+    else if (hands.length < 2 && primary.thumbOut && u4 && !u1 && !u2 && !u3) rawGesture = 'call';
+    else if (hands.length >= 2 && total >= 6) rawGesture = `t${Math.min(10, total)}`;
+    else if (primary.isFist) rawGesture = 'sleigh';
     else if (primary.indexOnly) rawGesture = 'wand';
     else if (primary.fingersUp === 1) rawGesture = 'snowman';
     else if (primary.fingersUp === 2) rawGesture = 'tree';
     else if (primary.fingersUp === 3) rawGesture = 'reindeer';
     else if (primary.fingersUp === 4) rawGesture = 'gift';
-    else if (primary.fingersUp >= 5) rawGesture = 'snowflake';
+    else if (primary.fingersUp >= 5) rawGesture = 'star';
 
     this.gestureHistory.push(rawGesture);
     if (this.gestureHistory.length > 4) this.gestureHistory.shift();
@@ -272,6 +302,7 @@ export class HandTrackerService {
       roll: primary.roll,
       pinchFactor: primary.pinchFactor,
       twoHandScale,
+      colorKey: total <= 5 && !heart ? colorKey : 0,
       velocity,
       burstTriggered,
     };

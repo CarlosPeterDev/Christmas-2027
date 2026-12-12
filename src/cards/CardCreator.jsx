@@ -1,3 +1,4 @@
+import { SITE_URL } from '../lib/share';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Screen from '../components/Screen';
 import { ALL_BACKGROUNDS, getBackground, photoBackground } from './backgrounds';
@@ -101,9 +102,13 @@ export default function CardCreator({ onBack, quality }) {
   const share = async () => {
     const blob = await makeBlob(); if (!blob) return say(t('cImgFail'));
     const file = new File([blob], fileName, { type: 'image/png' });
-    if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Merry Christmas 2027' }); return; } catch (e) { if (e?.name === 'AbortError') return; } }
-    await download(); say(t('cShareFallback'));
+    const text = t('cShareText', { url: SITE_URL });
+    if (navigator.canShare?.({ files: [file], text })) { try { await navigator.share({ files: [file], text, title: 'Merry Christmas 2027' }); return; } catch (e) { if (e?.name === 'AbortError') return; } }
+    await download(); try { await navigator.clipboard.writeText(text); } catch { /* ignore */ } say(t('cShareFallback'));
   };
+  const [preview, setPreview] = useState(null);
+  const openPreview = async () => { const blob = await makeBlob(); if (!blob) return say(t('cImgFail')); setPreview(URL.createObjectURL(blob)); };
+  const closePreview = () => { if (preview) URL.revokeObjectURL(preview); setPreview(null); };
   const copyText = async () => {
     const text = [s.to && `${t('cTo').split(' ')[0]} ${s.to}`, eff.message, s.from && `${t('cFrom').split(' ')[0]} ${s.from}`].filter(Boolean).join('\n\n');
     try { await navigator.clipboard.writeText(text); say(t('cCopied')); }
@@ -220,7 +225,8 @@ export default function CardCreator({ onBack, quality }) {
                   <div className="row">{selSticker && <button className="btn btn-sm" onClick={delSel}>{t('cStickerDelete')}</button>}{s.stickers.length > 0 && <button className="btn btn-sm" onClick={() => { set({ stickers: [] }); setSel(-1); }}>{t('cStickerClear')}</button>}</div></div>
               </>)}
               {tab === 'export' && (<>
-                <div className="row"><button className="btn btn-primary" onClick={download}>{t('cDownload')}</button><button className="btn btn-green" onClick={share}>{t('cShare')}</button><button className="btn" onClick={copyText}>{t('cCopy')}</button></div>
+                <div className="row"><button className="btn btn-primary" onClick={openPreview}>{t('cPreviewBtn')}</button></div>
+                <div className="row"><button className="btn" onClick={download}>{t('cDownload')}</button><button className="btn btn-green" onClick={share}>{t('cShare')}</button><button className="btn" onClick={copyText}>{t('cCopy')}</button></div>
                 <div className="row"><button className="btn btn-sm" onClick={() => { if (window.confirm(t('cResetConfirm'))) { photoRef.current = null; setS({ ...DEFAULT }); setSel(-1); } }}>{t('cReset')}</button></div>
                 <span className="note">{t('cExportInfo', { w: L.w, h: L.h })}</span>
               </>)}
@@ -228,6 +234,15 @@ export default function CardCreator({ onBack, quality }) {
           )}
         </div>
       </div>
+      {preview && (
+        <div className="modal fixed" role="dialog" aria-modal="true" aria-label={t('cPreviewTitle')} onClick={(e) => e.target === e.currentTarget && closePreview()}>
+          <div className="modal-card">
+            <h3>{t('cPreviewTitle')}</h3>
+            <img src={preview} alt={t('cPreviewTitle')} style={{ width: '100%', maxHeight: '58dvh', objectFit: 'contain', borderRadius: 12 }} />
+            <div className="row" style={{ marginTop: '.8rem' }}><button className="btn btn-primary" onClick={download}>{t('cDownload')}</button><button className="btn btn-green" onClick={share}>{t('cShare')}</button><button className="btn" onClick={closePreview}>{t('close')}</button></div>
+          </div>
+        </div>
+      )}
       {toast && <div className="toast" role="status">{toast}</div>}
     </Screen>
   );

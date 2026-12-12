@@ -2,8 +2,9 @@ import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import Screen from '../components/Screen';
 import ParticleCanvas from './ParticleCanvas';
 import { HandTrackerService } from './engine/handTracker';
-import { SHAPE_CATALOG } from './engine/shapes';
-import { resolveQuality } from '../lib/quality';
+import { FAMILIES, SHOWCASE, GUIDE } from './families';
+import OrientationGate from '../components/OrientationGate';
+import { QUALITY_ORDER, detectQuality, resolveQuality } from '../lib/quality';
 import { useT } from '../lib/i18n';
 
 const EMPTY_HAND = {
@@ -11,26 +12,16 @@ const EMPTY_HAND = {
   gestureKey: 'none', depthZ: 0, roll: 0, pinchFactor: 1, twoHandScale: 1, velocity: 0, burstTriggered: false,
 };
 
-const NAMES = {
-  en: { magic: 'Wizard magic', snowman: 'Snowman', tree: 'Magic Christmas tree', reindeer: 'Rudolph', gift: 'Gift box', snowflake: 'Snowflake', sleigh: 'Santa’s sleigh', intro2027: 'Merry Christmas 2027', trail: 'Stardust', year2027: '2027', saturn: 'Saturn', galaxy: 'Galaxy', heart: 'Aurora heart', fireworks: 'Fireworks' },
-  ar: { magic: 'سحر الساحر', snowman: 'رجل الثلج', tree: 'شجرة الميلاد', reindeer: 'رودولف', gift: 'علبة هدية', snowflake: 'ندفة ثلج', sleigh: 'مزلجة سانتا', intro2027: 'عيد ميلاد مجيد 2027', trail: 'غبار النجوم', year2027: '2027', saturn: 'زحل', galaxy: 'مجرة', heart: 'قلب الشفق', fireworks: 'ألعاب نارية' },
-};
-const GUIDE = [
-  ['👍', 'snowman', { en: 'Thumb only', ar: 'الإبهام فقط' }],
-  ['✌️', 'tree', { en: '2 fingers', ar: 'إصبعان' }],
-  ['🤟', 'reindeer', { en: '3 fingers', ar: '3 أصابع' }],
-  ['🖖', 'gift', { en: '4 fingers', ar: '4 أصابع' }],
-  ['🖐️', 'snowflake', { en: 'Open hand', ar: 'يد مفتوحة' }],
-  ['✊', 'sleigh', { en: 'Fist', ar: 'قبضة' }],
-  ['☝️', 'magic', { en: 'Point with index finger', ar: 'أشر بالسبابة' }],
-];
-const SHOWCASE = ['intro2027', 'tree', 'snowman', 'reindeer', 'gift', 'snowflake', 'sleigh', 'year2027', 'saturn', 'galaxy', 'heart', 'fireworks'];
-
 function hasWebGL() {
   try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
 }
 
-export default function Studio({ onBack, quality: qualityPref }) {
+export default function Studio(props) {
+  const { t } = useT();
+  return <OrientationGate need="landscape" title={t('gStudio')} onBack={props.onBack} backLabel={t('home')}><StudioInner {...props} /></OrientationGate>;
+}
+
+function StudioInner({ onBack, quality: qualityPref }) {
   const { t, lang } = useT();
   const [shape, setShape] = useState('intro2027');
   const [cam, setCam] = useState('starting'); // starting | on | denied | none | error
@@ -39,7 +30,25 @@ export default function Studio({ onBack, quality: qualityPref }) {
   const [burst, setBurst] = useState(0);
   const [webgl] = useState(hasWebGL);
 
-  const quality = resolveQuality(qualityPref);
+  // Auto graphics: start from a guess for this device, then add particles while the frame rate is healthy
+  // and remove them when it falls under 15 FPS. A fixed choice in Settings turns this off.
+  const auto = !qualityPref || qualityPref === 'auto';
+  const [level, setLevel] = useState(() => Math.max(0, QUALITY_ORDER.indexOf(detectQuality())));
+  const quality = auto ? QUALITY_ORDER[level] : resolveQuality(qualityPref);
+  useEffect(() => {
+    if (!auto) return undefined;
+    let raf = 0, frames = 0, t0 = performance.now(), cool = t0 + 5000;
+    const loop = (now) => {
+      raf = requestAnimationFrame(loop); frames++;
+      if (now - t0 < 2500) return;
+      const fps = (frames * 1000) / (now - t0); frames = 0; t0 = now;
+      if (document.hidden || now < cool) return;
+      if (fps < 15) { setLevel((l) => Math.max(0, l - 1)); cool = now + 5000; }
+      else if (fps >= 32) { setLevel((l) => Math.min(QUALITY_ORDER.length - 1, l + 1)); cool = now + 7000; }
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [auto]);
   const handRef = useRef({ ...EMPTY_HAND });
   const videoRef = useRef(null);
   const stageRef = useRef(null);
@@ -51,6 +60,7 @@ export default function Studio({ onBack, quality: qualityPref }) {
   const manual = useRef(0);
   const ptr = useRef({ down: false, sx: 0, sy: 0, t: 0, lx: 0, ly: 0 });
   const handSeenRef = useRef(false);
+  const hold = useRef({ g: null, since: 0, n: 0 });
 
   const stopCamera = useCallback((state = 'error') => {
     streamRef.current?.getTracks().forEach((tr) => tr.stop());
@@ -106,9 +116,13 @@ export default function Studio({ onBack, quality: qualityPref }) {
       if (res.handCount > 0) {
         lastHand.current = now; manual.current = now;
         if (!handSeenRef.current) { handSeenRef.current = true; setHandSeen(true); }
-        if (res.gestureKey && res.gestureKey !== 'none') {
-          const next = res.gestureKey === 'wand' ? 'magic' : res.gestureKey;
-          if (NAMES.en[next]) setShape((p) => (p !== next ? next : p));
+        const gk = res.gestureKey;
+        if (gk && FAMILIES[gk]) {
+          // New sign = first shape of its family; holding it ~4 s moves on to the next shape of the family.
+          if (hold.current.g !== gk) { hold.current = { g: gk, since: now, n: 0 }; }
+          else if (now - hold.current.since > 4000) { hold.current.since = now; hold.current.n += 1; }
+          const fam = FAMILIES[gk]; const next = fam[hold.current.n % fam.length];
+          setShape((p) => (p !== next ? next : p));
         }
       }
     };
@@ -123,7 +137,7 @@ export default function Studio({ onBack, quality: qualityPref }) {
       const now = performance.now();
       if (now - lastHand.current < 3000 || now - manual.current < 3000 || ptr.current.down) return;
       setShape((p) => SHOWCASE[(SHOWCASE.indexOf(p) + 1) % SHOWCASE.length]);
-    }, 6000);
+    }, 5000);
     return () => clearInterval(id);
   }, []);
 
@@ -143,13 +157,13 @@ export default function Studio({ onBack, quality: qualityPref }) {
     handRef.current = { ...EMPTY_HAND, handCount: 1, offsetX: (nx - 0.5) * 4.2, offsetY: (0.5 - ny) * 2.6, tipNX: nx, tipNY: ny, velocity: vel, gestureKey: 'none' };
   };
 
-  const names = NAMES[lang] || NAMES.en;
+  // Only a small hint (no shape name): hidden once a hand has been seen, so it never covers the figure.
   const caption = cam === 'starting' ? t('gCamStarting')
     : cam === 'denied' ? t('gCamDenied') : cam === 'none' ? t('gCamNone') : cam === 'error' ? t('gCamErr')
-    : handSeen ? `${names[shape] || ''}` : t('gShowHand');
+    : handSeen ? '' : t('gShowHand');
 
   return (
-    <Screen title={t('gStudio')} onBack={onBack} backLabel={t('home')} fullscreen={false}
+    <Screen title={t('gStudio')} onBack={onBack} backLabel={t('home')}
       extra={<button className="btn btn-sm" onClick={() => setShowGuide(true)}>{t('guide')}</button>}>
       <div className="studio-stage" ref={stageRef}
         onPointerDown={onPointer('down')} onPointerMove={onPointer('move')} onPointerUp={onPointer('up')} onPointerCancel={onPointer('cancel')}>
@@ -159,18 +173,15 @@ export default function Studio({ onBack, quality: qualityPref }) {
           <div className="center-note"><p>{t('gWebgl')}</p></div>
         )}
         <video ref={videoRef} className="studio-video" playsInline muted aria-hidden="true" />
-        <div className="studio-caption" role="status" aria-live="polite">
-          <span className="cap-main">{caption}</span>
-          {cam === 'on' && <span className="cap-sub">{t('gCamPrivacy')}</span>}
-        </div>
+        {caption && <div className="studio-caption" role="status" aria-live="polite">{caption}</div>}
         {showGuide && (
           <div className="modal" role="dialog" aria-modal="true" aria-label={t('guideTitle')} onClick={(e) => e.target === e.currentTarget && setShowGuide(false)}>
             <div className="modal-card">
               <h3>{t('guideTitle')}</h3>
               <div className="guide-table">
-                {GUIDE.map(([ic, id, g]) => (<Fragment key={id}><b>{ic} {g[lang] || g.en}</b><span>{names[id]}</span></Fragment>))}
+                {GUIDE.map(([ic, g, n], i) => (<Fragment key={i}><b>{ic} {g[lang] || g.en}</b><span>{n[lang] || n.en}</span></Fragment>))}
               </div>
-              <ul><li>{t('gBurst')}</li><li>{t('gWand')}</li><li>{t('gTouch')}</li><li>{t('gCamPrivacy')}</li></ul>
+              <ul><li>{t('gHold')}</li><li>{t('gBurst')}</li><li>{t('gColors')}</li><li>{t('gWand')}</li><li>{t('gTouch')}</li><li>{t('gCamPrivacy')}</li></ul>
               <button className="btn btn-primary" onClick={() => setShowGuide(false)}>{t('gotIt')}</button>
             </div>
           </div>

@@ -1,3 +1,4 @@
+import ShareScore from '../components/ShareScore';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getItem, setItem, updateBest } from '../lib/storage';
 import { useT } from '../lib/i18n';
@@ -63,6 +64,7 @@ export default function ReactionTest() {
           <span className="chip">{t('rChipAvg', { n: history.length || 0, v: avg != null ? `${avg} ms` : '—' })}</span>
         </span>
       </button>
+      {best != null && <div className="controls" style={{ justifyContent: 'center', marginTop: '.6rem' }}><ShareScore gameKey="gReaction" score={`${last ?? best} ms`} best={`${best} ms`} /></div>}
     </div>
   );
 }

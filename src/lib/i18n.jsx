@@ -7,7 +7,8 @@ const Ctx = createContext(null);
 function initialLang() {
   const saved = getItem('lang', null);
   if (saved === 'ar' || saved === 'en') return saved;
-  return (navigator.language || 'en').toLowerCase().startsWith('ar') ? 'ar' : 'en';
+  const first = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
+  return String(first).toLowerCase().startsWith('ar') ? 'ar' : 'en';
 }
 
 export function LangProvider({ children }) {

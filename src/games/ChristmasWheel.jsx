@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CATEGORIES, pick } from './wheelData';
+import { CATEGORIES } from './wheelData';
 import { AR } from './wheelDataAr';
+import { EXTRA } from './wheelData2';
+import { EXTRA_AR } from './wheelDataAr2';
 import { useT } from '../lib/i18n';
 import { sfx } from '../lib/sound';
 import { getItem, setItem } from '../lib/storage';
@@ -10,6 +12,13 @@ import { prefersReducedMotion } from '../lib/quality';
 const SEGS = [...CATEGORIES, ...CATEGORIES.slice().reverse()].map((c, i) => ({ ...c, key: `${c.id}-${i}` }));
 const N = SEGS.length;
 const ANG = 360 / N;
+
+// Picks an item index not shown recently; once every item was seen the list restarts.
+function fresh(id, n) {
+  const key = `wheel.seen.${id}`; let seen = getItem(key, []); if (!Array.isArray(seen) || seen.length >= n) seen = [];
+  const left = []; for (let i = 0; i < n; i++) if (!seen.includes(i)) left.push(i);
+  const k = left[(Math.random() * left.length) | 0]; setItem(key, [...seen, k]); return k;
+}
 
 function polar(r, deg) { const a = ((deg - 90) * Math.PI) / 180; return [50 + r * Math.cos(a), 50 + r * Math.sin(a)]; }
 
@@ -44,8 +53,11 @@ export default function ChristmasWheel() {
     setResult(null); setSpinning(true); setRot(next);
     timer.current = setTimeout(() => {
       const seg = SEGS[idx];
+      const en = [...seg.items, ...(EXTRA[seg.id] || [])];
+      const ar = AR[seg.id] ? [...AR[seg.id].items, ...(EXTRA_AR[seg.id] || [])] : null;
+      const use = lang === 'ar' && ar && ar.length === en.length ? ar : en;
       const loc = lang === 'ar' && AR[seg.id] ? AR[seg.id] : seg;
-      setResult({ cat: { ...seg, name: loc.name }, text: pick(loc.items) });
+      setResult({ cat: { ...seg, name: loc.name }, text: use[fresh(seg.id, en.length)] });
       sfx('win');
       setSpinning(false);
       const n = spins + 1; setSpins(n); setItem('wheel.spins', n);

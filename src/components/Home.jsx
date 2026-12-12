@@ -39,6 +39,7 @@ export default function Home({ go, onSettings, density }) {
       <footer className="home-foot">
         <button className="btn btn-sm" onClick={onSettings}>{t('settingsLink')}</button>
         <span>{t('madeWith')}</span>
+        <span>{t('madeBy')}</span>
       </footer>
     </main>
   );

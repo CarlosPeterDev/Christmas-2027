@@ -359,7 +359,21 @@ html[dir='rtl'] .hud, html[dir='rtl'] .clues li b { direction: rtl; }
 .opt-chip { width: 52px; height: 52px; border-radius: 14px; border: 2px solid var(--line); background: var(--navy-700); font-size: 1.6rem; cursor: pointer; touch-action: manipulation; }
 .opt-chip.on { border-color: var(--gold); background: var(--navy-600); }
 
-/* studio: caption only */
-.studio-caption { position: absolute; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 3; display: grid; gap: 2px; justify-items: center; text-align: center; max-width: min(92vw, 32rem); padding: .45rem 1rem; border-radius: 999px; background: rgba(5,9,28,.55); backdrop-filter: blur(6px); pointer-events: none; }
-.studio-caption .cap-main { font-weight: 700; }
-.studio-caption .cap-sub { font-size: .72rem; opacity: .75; }
+/* studio: small hint line, no box */
+.studio-caption { position: absolute; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 3; text-align: center; max-width: 90vw; font-size: .85rem; font-weight: 600; opacity: .8; text-shadow: 0 1px 6px #000; pointer-events: none; }
+
+.intro-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.intro-title { text-shadow: 0 4px 30px rgba(0,0,0,.6); }
+.song-list { display: grid; gap: .35rem; margin: .6rem 0; max-height: 40dvh; overflow-y: auto; }
+.song { display: flex; gap: .6rem; align-items: center; min-height: 44px; padding: .4rem .8rem; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.06); cursor: pointer; text-align: start; touch-action: manipulation; }
+.song.on { background: var(--gold); color: #3a2605; border-color: var(--gold); font-weight: 700; }
+.sm-opts { display: flex; flex-direction: column; gap: .5rem; align-items: center; max-height: 28dvh; overflow-y: auto; width: 100%; }
+.sm-row { display: flex; flex-direction: column; align-items: center; gap: .15rem; }
+.tab-row { max-height: 92px; overflow-y: auto; }
+.tab { padding: .2rem .6rem; }
+.rotate-note { text-align: center; margin: auto; }
+.rotate-icon { font-size: 4rem; animation: rot 2.2s ease-in-out infinite; }
+.rotate-icon.landscape { --from: 0deg; --to: -90deg; } .rotate-icon.portrait { --from: -90deg; --to: 0deg; }
+@keyframes rot { 0%, 20% { transform: rotate(var(--from)); } 60%, 100% { transform: rotate(var(--to)); } }
+.modal-card { max-height: 88dvh; overflow-y: auto; }
+.guide-table { grid-template-columns: 1fr 1fr; }

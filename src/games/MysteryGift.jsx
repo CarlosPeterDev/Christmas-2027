@@ -1,10 +1,14 @@
+import ShareScore from '../components/ShareScore';
 import { useMemo, useState } from 'react';
-import { BANK, ROUNDS } from './mysteryBank';
-import { AR } from './mysteryBankAr';
-import { getItem, updateBest } from '../lib/storage';
+import { BANK as BANK1, ROUNDS } from './mysteryBank';
+import { AR as AR1 } from './mysteryBankAr';
+import { BANK2, AR2 } from './mysteryBank2';
+import { getItem, setItem, updateBest } from '../lib/storage';
 import { useT } from '../lib/i18n';
 import { sfx } from '../lib/sound';
 
+const BANK = [...BANK1, ...BANK2];
+const AR = { ...AR1, ...AR2 };
 const LEVELS = [['easy', 1], ['medium', 2], ['hard', 3]];
 
 function shuffle(a) {
@@ -14,9 +18,13 @@ function shuffle(a) {
 }
 
 function buildRound(level) {
-  // Prefer gifts at the chosen level, top up from neighbouring levels so there are always enough.
-  const pool = [...shuffle(BANK.filter((b) => b.level === level)), ...shuffle(BANK.filter((b) => b.level !== level))];
-  return pool.slice(0, ROUNDS).map((q) => {
+  // Gifts you have not seen yet come first, so repeats are rare; the memory resets once nearly all were seen.
+  let seen = getItem('mystery.seen', []); if (!Array.isArray(seen) || seen.length > BANK.length - 40) seen = [];
+  const fresh = (b) => !seen.includes(b.answer);
+  const pool = [...shuffle(BANK.filter((b) => b.level === level && fresh(b))), ...shuffle(BANK.filter((b) => b.level !== level && fresh(b))), ...shuffle(BANK.filter((b) => !fresh(b)))];
+  const chosen = pool.slice(0, ROUNDS);
+  setItem('mystery.seen', [...seen, ...chosen.map((c) => c.answer)]);
+  return chosen.map((q) => {
     const wrong = shuffle(BANK.filter((b) => b.answer !== q.answer)).slice(0, 3).map((b) => b.answer);
     return { ...q, options: shuffle([q.answer, ...wrong]) };
   });
@@ -80,6 +88,7 @@ export default function MysteryGift() {
           <div className="controls" style={{ marginTop: '1rem' }}>
             <button className="btn btn-primary" onClick={() => startGame(level)}>{t('playAgain')}</button>
             <button className="btn" onClick={() => setLevel(null)}>{t('changeDifficulty')}</button>
+            <ShareScore gameKey="gMystery" score={`${score}/${ROUNDS * 3}`} best={best} />
           </div>
         </div>
       </div>

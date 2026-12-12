@@ -6,6 +6,7 @@ export const QUALITY_LEVELS = [
   { id: 'low', label: 'Low' },
   { id: 'normal', label: 'Normal' },
   { id: 'high', label: 'High' },
+  { id: 'ultra', label: 'Ultra' },
 ];
 
 /** Picks a sensible level from device hints (phones and weak CPUs get fewer particles). */
@@ -18,6 +19,8 @@ export function detectQuality() {
   if (coarse || mem <= 4 || cores <= 4) return 'low';
   return cores >= 8 && mem >= 8 ? 'high' : 'normal';
 }
+
+export const QUALITY_ORDER = ['veryLow', 'low', 'normal', 'high', 'ultra'];
 
 export function resolveQuality(pref) {
   return pref === 'auto' || !pref ? detectQuality() : pref;

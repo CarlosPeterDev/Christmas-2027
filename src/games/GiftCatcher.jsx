@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { getItem, updateBest } from '../lib/storage';
 import { useT } from '../lib/i18n';
 import { sfx } from '../lib/sound';
+import ShareScore from '../components/ShareScore';
 
 const COLORS = [['#e63950', '#ffd166'], ['#2aa774', '#fff3c4'], ['#4f7cff', '#ffe08a'], ['#b05cff', '#ffe08a'], ['#ff9f1c', '#ffffff']];
 
@@ -19,7 +20,7 @@ export default function GiftCatcher() {
 
   const reset = useCallback(() => {
     const s = g.current;
-    s.items = []; s.score = 0; s.lives = 3; s.streak = 0; s.spawn = 0.5; s.t = 0; s.parts = []; s.n = 0; s.sinceCoal = 9; s.nextLife = 20;
+    s.items = []; s.score = 0; s.lives = 3; s.streak = 0; s.spawn = 0.5; s.t = 0; s.parts = []; s.n = 0; s.sinceCoal = 9; s.nextLife = 25;
     s.bx = s.w / 2; s.tx = s.w / 2;
     setHud({ score: 0, lives: 3, level: 1 });
   }, []);
@@ -71,21 +72,35 @@ export default function GiftCatcher() {
       const kx = (s.keys.arrowright || s.keys.d ? 1 : 0) - (s.keys.arrowleft || s.keys.a ? 1 : 0);
       if (kx) s.tx = s.bx + kx * 900;
       s.tx = Math.min(Math.max(s.tx, 0), s.w);
-      s.bx += (s.tx - s.bx) * Math.min(1, dt * 16);
-      const bw = Math.min(110, Math.max(70, s.w * 0.2)), bh = bw * 0.55, by = s.h - bh - 8;
+      s.bx = s.tx; // Santa follows the finger exactly
+      const bw = Math.min(120, Math.max(76, s.w * 0.22)), bh = bw * 0.6, by = s.h - 8 - bw * 0.78;
       // spawn
       s.spawn -= dt;
       if (s.spawn <= 0) {
         // Gentle start: no coal in the first 6 drops, then a slowly growing chance; never two coals in a row.
         s.n += 1; s.sinceCoal += 1;
-        const pCoal = s.n <= 6 ? 0 : Math.min(0.28, 0.05 + level * 0.02);
-        const coal = s.sinceCoal >= 3 && Math.random() < pCoal;
+        // Coal gets more frequent the longer you play (and can come back-to-back later on).
+        const pCoal = s.n <= 6 ? 0 : Math.min(0.45, 0.06 + s.t * 0.0045);
+        const gapNeeded = s.t > 80 ? 1 : s.t > 40 ? 2 : 3;
+        const coal = s.sinceCoal >= gapNeeded && Math.random() < pCoal;
         if (coal) s.sinceCoal = 0;
         const star = !coal && Math.random() < 0.07;
         const size = Math.min(54, Math.max(34, s.w * 0.085));
         const speed = (105 + level * 17 + Math.random() * 55) * Math.min(1.4, Math.max(0.75, s.h / 560));
-        s.items.push({ x: size + Math.random() * (s.w - size * 2), y: -size, v: speed, type: coal ? 'coal' : star ? 'star' : 'gift', size, rot: Math.random() * 6, c: COLORS[(Math.random() * COLORS.length) | 0] });
-        s.spawn = Math.max(0.34, 1.0 - level * 0.055) * (0.75 + Math.random() * 0.5);
+        // Smart placement: two things must never be impossible to catch. Every pending item arrives at a different
+        // moment, and Santa (moving at about a quick finger swipe) must be able to get from one to the next.
+        const arrive = s.t + (by + size * 1.5) / speed;
+        const pan = s.w * 1.6; // px per second
+        let x = -1;
+        for (let k = 0; k < 10 && x < 0; k++) {
+          const cx = size + Math.random() * (s.w - size * 2);
+          if (s.items.every((p) => { const gap = Math.abs(arrive - p.arrive); return gap >= 0.3 && Math.abs(cx - p.x) <= pan * gap * 0.85; })) x = cx;
+        }
+        if (x < 0) { s.spawn = 0.1; s.n -= 1; if (coal) s.sinceCoal = 9; }
+        else {
+          s.items.push({ x, y: -size, v: speed, arrive, type: coal ? 'coal' : star ? 'star' : 'gift', size, rot: Math.random() * 6, c: COLORS[(Math.random() * COLORS.length) | 0] });
+          s.spawn = Math.max(0.34, 1.0 - level * 0.055) * (0.75 + Math.random() * 0.5);
+        }
       }
       let changed = false;
       for (let i = s.items.length - 1; i >= 0; i--) {
@@ -97,10 +112,12 @@ export default function GiftCatcher() {
           if (it.type === 'coal') { s.lives -= 1; sfx('coal'); burst(s, it.x, by, '#555'); }
           else {
             s.score += it.type === 'star' ? 3 : 1; sfx(it.type === 'star' ? 'star' : 'catch'); burst(s, it.x, by, it.type === 'star' ? '#ffd166' : it.c[0]);
-            if (s.score >= s.nextLife) { s.nextLife += 20; if (s.lives < 3) s.lives += 1; }
+            if (s.score >= s.nextLife) { s.nextLife += 25; if (s.lives < 3) s.lives += 1; }
           }
         } else if (it.y - it.size > s.h) {
           s.items.splice(i, 1);
+          // Missing a gift costs a life (coal and stars can be ignored safely).
+          if (it.type === 'gift') { s.lives -= 1; changed = true; sfx('coal'); burst(s, it.x, s.h - 10, '#e63950'); }
         }
       }
       for (let i = s.parts.length - 1; i >= 0; i--) { const p = s.parts[i]; p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 400 * dt; if (p.life <= 0) s.parts.splice(i, 1); }
@@ -146,7 +163,7 @@ export default function GiftCatcher() {
           <div className="overlay">
             <h3>{t('gameOver')}</h3>
             <p>{t('youScored', { n: hud.score })}{newBest ? t('newBest') : t('bestIs', { n: best })}</p>
-            <button className="btn btn-primary" onClick={start}>{t('playAgain')}</button>
+            <div className="controls"><button className="btn btn-primary" onClick={start}>{t('playAgain')}</button><ShareScore gameKey="gCatcher" score={hud.score} best={best} /></div>
           </div>
         )}
       </div>
@@ -178,16 +195,7 @@ function draw(s) {
     else drawCoal(ctx, it.size * 0.5, it.rot);
     ctx.restore();
   }
-  const bw = Math.min(110, Math.max(70, w * 0.2)), bh = bw * 0.55, by = h - bh - 8;
-  ctx.save(); ctx.translate(s.bx, by);
-  const bg = ctx.createLinearGradient(0, 0, 0, bh);
-  bg.addColorStop(0, '#c68642'); bg.addColorStop(1, '#8a5524');
-  ctx.fillStyle = bg;
-  ctx.beginPath(); ctx.moveTo(-bw / 2, 0); ctx.lineTo(bw / 2, 0); ctx.lineTo(bw * 0.4, bh); ctx.lineTo(-bw * 0.4, bh); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 2;
-  for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(i * bw * 0.2, 2); ctx.lineTo(i * bw * 0.16, bh - 2); ctx.stroke(); }
-  ctx.fillStyle = '#d7263d'; ctx.fillRect(-bw / 2 - 2, -5, bw + 4, 9);
-  ctx.restore();
+  drawSanta(ctx, s.bx, h - 8, Math.min(120, Math.max(76, w * 0.22)), s.t);
   for (const p of s.parts) { ctx.globalAlpha = Math.max(0, p.life * 2); ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, 4, 4); }
   ctx.globalAlpha = 1;
 }
@@ -215,4 +223,32 @@ function drawCoal(ctx, r, rot) {
   for (let i = 0; i < 7; i++) { const a = (i / 7) * 6.283; const rr = r * (0.8 + ((i * 37) % 5) * 0.08); ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
   ctx.closePath(); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(-r * 0.3, -r * 0.35, r * 0.25, r * 0.1);
+}
+
+// Santa holding open a big sack: gifts fall into the sack.
+function drawSanta(ctx, x, g, bw, t) {
+  const ph = bw * 1.55, hr = bw * 0.2, hy = g - ph + hr;
+  ctx.save(); ctx.translate(x, 0);
+  // boots + body
+  ctx.fillStyle = '#222'; ctx.fillRect(-bw * 0.28, g - bw * 0.14, bw * 0.22, bw * 0.14); ctx.fillRect(bw * 0.06, g - bw * 0.14, bw * 0.22, bw * 0.14);
+  ctx.fillStyle = '#d7263d'; ctx.beginPath(); ctx.moveTo(-bw * 0.32, g - bw * 0.1); ctx.lineTo(-bw * 0.26, hy + hr * 0.9); ctx.quadraticCurveTo(0, hy + hr * 0.5, bw * 0.26, hy + hr * 0.9); ctx.lineTo(bw * 0.32, g - bw * 0.1); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.fillRect(-bw * 0.33, g - bw * 0.24, bw * 0.66, bw * 0.1); // coat trim
+  ctx.fillStyle = '#222'; ctx.fillRect(-bw * 0.31, hy + bw * 0.62, bw * 0.62, bw * 0.07); // belt
+  ctx.fillStyle = '#ffd166'; ctx.fillRect(-bw * 0.06, hy + bw * 0.6, bw * 0.12, bw * 0.11);
+  // head, beard, hat
+  ctx.fillStyle = '#ffd9b3'; ctx.beginPath(); ctx.arc(0, hy, hr, 0, 6.3); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(-hr, hy + hr * 0.05); ctx.quadraticCurveTo(-hr * 1.1, hy + hr * 1.9, 0, hy + hr * 2.0); ctx.quadraticCurveTo(hr * 1.1, hy + hr * 1.9, hr, hy + hr * 0.05); ctx.quadraticCurveTo(0, hy + hr * 0.5, -hr, hy + hr * 0.05); ctx.fill();
+  ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(-hr * 0.38, hy - hr * 0.15, hr * 0.09, 0, 6.3); ctx.arc(hr * 0.38, hy - hr * 0.15, hr * 0.09, 0, 6.3); ctx.fill();
+  ctx.fillStyle = '#ff9a8a'; ctx.beginPath(); ctx.arc(0, hy + hr * 0.12, hr * 0.13, 0, 6.3); ctx.fill();
+  ctx.fillStyle = '#d7263d'; ctx.beginPath(); ctx.moveTo(-hr * 1.05, hy - hr * 0.45); ctx.quadraticCurveTo(-hr * 0.2, hy - hr * 2.4, hr * 1.5, hy - hr * 1.2 + Math.sin(t * 4) * hr * 0.1); ctx.lineTo(hr * 1.05, hy - hr * 0.45); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.fillRect(-hr * 1.1, hy - hr * 0.6, hr * 2.2, hr * 0.32); ctx.beginPath(); ctx.arc(hr * 1.5, hy - hr * 1.2 + Math.sin(t * 4) * hr * 0.1, hr * 0.28, 0, 6.3); ctx.fill();
+  // the sack (catch area): opening at the top
+  const my = g - bw * 0.78, sw = bw * 0.5;
+  const sg = ctx.createLinearGradient(0, my, 0, g); sg.addColorStop(0, '#b98550'); sg.addColorStop(1, '#7a5026');
+  ctx.fillStyle = sg; ctx.beginPath(); ctx.moveTo(-sw, my); ctx.quadraticCurveTo(-sw * 1.15, g - bw * 0.3, -sw * 0.7, g); ctx.lineTo(sw * 0.7, g); ctx.quadraticCurveTo(sw * 1.15, g - bw * 0.3, sw, my); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#4a2f16'; ctx.beginPath(); ctx.ellipse(0, my, sw, bw * 0.1, 0, 0, 6.3); ctx.fill();
+  ctx.strokeStyle = '#d7263d'; ctx.lineWidth = bw * 0.06; ctx.beginPath(); ctx.ellipse(0, my, sw, bw * 0.1, 0, 0, Math.PI); ctx.stroke();
+  // hands on the rim
+  ctx.fillStyle = '#ffd9b3'; [-1, 1].forEach((k) => { ctx.beginPath(); ctx.arc(k * sw * 1.02, my, bw * 0.07, 0, 6.3); ctx.fill(); });
+  ctx.restore();
 }

@@ -1,5 +1,5 @@
 import { useT } from '../lib/i18n';
-import { FullscreenButton, SoundButton } from './Toolbar';
+import { FullscreenButton, MusicButton, SoundButton } from './Toolbar';
 
 /** Shared page frame: Back button, title, sound + whole-site fullscreen. */
 export default function Screen({ title, onBack, backLabel, fullscreen = true, sound = false, extra, children, bodyClass = '' }) {
@@ -11,6 +11,7 @@ export default function Screen({ title, onBack, backLabel, fullscreen = true, so
         <h2>{title}</h2>
         {extra}
         {sound && <SoundButton />}
+        <MusicButton />
         {fullscreen && <FullscreenButton />}
       </header>
       <div className={`screen-body ${bodyClass}`}>{children}</div>

@@ -1,3 +1,4 @@
+import ShareScore from '../components/ShareScore';
 import { useEffect, useRef, useState } from 'react';
 import { getItem, updateBest } from '../lib/storage';
 import { useT } from '../lib/i18n';
@@ -84,7 +85,7 @@ export default function MemoryMatch() {
           <div className="overlay">
             <h3>{t('memWin')}</h3>
             <p>{t('memMoves')}: <b>{moves}</b> · {t('memTime')}: <b>{secs}s</b>{newBest ? ` — ${t('memNew')}` : ''}</p>
-            <div className="controls"><button className="btn btn-primary" onClick={() => begin(level)}>{t('playAgain')}</button><button className="btn" onClick={() => setLevel(null)}>{t('changeDifficulty')}</button></div>
+            <div className="controls"><button className="btn btn-primary" onClick={() => begin(level)}>{t('playAgain')}</button><button className="btn" onClick={() => setLevel(null)}>{t('changeDifficulty')}</button><ShareScore gameKey="gMemory" score={`${moves} ${t('memMoves')}`} best={`${getItem(`best.memory.${level}`, moves)} ${t('memMoves')}`} /></div>
           </div>
         )}
       </div>

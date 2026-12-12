@@ -7,6 +7,7 @@ export const QUALITY_COUNTS = {
   low: 6000,
   normal: 12000,
   high: 24000,
+  ultra: 36000,
 };
 
 const VERTEX_SHADER = /* glsl */ `
@@ -26,7 +27,7 @@ const VERTEX_SHADER = /* glsl */ `
     float audioBoost = 1.0 + uAudio * 0.65;
     float size = (15.5 + aSeed * 11.0) * uPointScale * twinkle * audioBoost;
     gl_PointSize = clamp(size / max(1.2, -mvPosition.z), 1.5, 42.0);
-    vAlpha = 0.78 + 0.22 * sin(uTime * 2.2 + aSeed * 18.0);
+    vAlpha = 0.9 + 0.1 * sin(uTime * 2.2 + aSeed * 18.0);
     gl_Position = projectionMatrix * mvPosition;
   }
 `;
@@ -43,8 +44,9 @@ const FRAGMENT_SHADER = /* glsl */ `
     float core = exp(-d * d * 30.0);
     float halo = exp(-d * d * 9.0) * 0.4;
     float intensity = core + halo;
-    vec3 finalColor = vColor * (0.72 + core * 0.45);
-    gl_FragColor = vec4(finalColor, intensity * vAlpha);
+    vec3 finalColor = vColor * (1.05 + core * 0.75);
+    finalColor = mix(finalColor, vec3(1.0), core * 0.18);
+    gl_FragColor = vec4(finalColor, min(1.0, intensity * 1.25) * vAlpha);
   }
 `;
 
@@ -446,9 +448,10 @@ const ParticleCanvas = forwardRef(function ParticleCanvas(
       }
 
       const swirlForce = 2.4 * sim.swirlBoost + handVel * 0.35 + audio.bass * 0.5;
-      const springK = 5.4;
+      const springK = 9.5;
       const damping = Math.exp(-dt * 5.2);
       const colorLerp = 1 - Math.exp(-dt * 4.5);
+      const tint = hasHand && hand.colorKey ? TINTS[hand.colorKey] : null;
       const isMagic = sim.isMagic;
       const age = sim.morphAge;
       const assemble = sim.assemble;
@@ -466,7 +469,7 @@ const ParticleCanvas = forwardRef(function ParticleCanvas(
         const sd = seedsArr[i];
 
         // Each dot (or each built part) starts moving to its place at its own moment.
-        const g = smooth01((age - tDelay[i]) / (assemble ? 0.9 : 0.7));
+        const g = smooth01((age - tDelay[i]) / (assemble ? 0.42 : 0.35));
         const dw = isMagic ? 1 : assemble ? 0.15 * (1 - g) : 1 - g;
 
         let tx = tPos[i3];
@@ -531,6 +534,11 @@ const ParticleCanvas = forwardRef(function ParticleCanvas(
         posArr[i3 + 1] = py + vel[i3 + 1] * dt * 3.1;
         posArr[i3 + 2] = pz + vel[i3 + 2] * dt * 3.1;
 
+        if (tint && !wandOn) {
+          const lum = 0.3 * cr + 0.59 * cg + 0.11 * cb;
+          const k2 = 0.3 + lum * 0.95;
+          cr = cr * 0.12 + tint[0] * k2 * 0.88; cg = cg * 0.12 + tint[1] * k2 * 0.88; cb = cb * 0.12 + tint[2] * k2 * 0.88;
+        }
         colArr[i3] += (cr - colArr[i3]) * colorLerp;
         colArr[i3 + 1] += (cg - colArr[i3 + 1]) * colorLerp;
         colArr[i3 + 2] += (cb - colArr[i3 + 2]) * colorLerp;
@@ -601,7 +609,7 @@ const ParticleCanvas = forwardRef(function ParticleCanvas(
     sim.swirlBoost = 1.0;
     sim.isMagic = shapeId === 'magic';
     sim.morphAge = 0;
-    sim.morphSpread = shapeId === 'intro2027' ? 3.0 : shapeId === 'magic' ? 1.2 : 0.5;
+    sim.morphSpread = shapeId === 'intro2027' ? 1.4 : shapeId === 'magic' ? 0.6 : 0.22;
     if (next.delays && next.offsets) {
       // Built figure: every part hovers off to the side, then slides into place one by one.
       sim.assemble = true;
@@ -625,5 +633,8 @@ const ParticleCanvas = forwardRef(function ParticleCanvas(
     />
   );
 });
+
+// The other hand's fingers (1-5) recolour the figure: red, green, blue, gold, violet.
+const TINTS = { 1: [1.0, 0.22, 0.28], 2: [0.2, 0.95, 0.5], 3: [0.3, 0.55, 1.0], 4: [1.0, 0.82, 0.25], 5: [0.78, 0.4, 1.0] };
 
 export default ParticleCanvas;

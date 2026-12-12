@@ -13,18 +13,13 @@ const GamesSection = lazy(() => import('./games/GamesSection'));
 const CardCreator = lazy(() => import('./cards/CardCreator'));
 const Studio = lazy(() => import('./studio/Studio'));
 
-function introSeen() {
-  try { return sessionStorage.getItem('xmas27:intro') === '1'; } catch { return false; }
-}
-
 function Inner() {
   const [route, go] = useHashRoute();
-  const [showIntro, setShowIntro] = useState(() => !introSeen());
+  const [showIntro, setShowIntro] = useState(true);
   const [settings, setSettings] = useState(false);
   const [qualityPref, setQualityPref] = useState(loadQualityPref);
 
   const finishIntro = useCallback(() => {
-    try { sessionStorage.setItem('xmas27:intro', '1'); } catch { /* ignore */ }
     setShowIntro(false);
   }, []);
   const changeQuality = useCallback((q) => { setQualityPref(q); saveQualityPref(q); }, []);

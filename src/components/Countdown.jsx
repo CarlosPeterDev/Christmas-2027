@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useT } from '../lib/i18n';
 
-// Counts down to 25 December 2027 (local time of the visitor).
-const TARGET = new Date(2027, 11, 25, 0, 0, 0).getTime();
+// Counts down to the NEXT 25 December (local time of the visitor).
+function nextChristmas(nowMs) {
+  const d = new Date(nowMs); const y = d.getFullYear();
+  return nowMs >= new Date(y, 11, 26).getTime() ? new Date(y + 1, 11, 25).getTime() : new Date(y, 11, 25).getTime();
+}
 
 export default function Countdown() {
   const { t } = useT();
@@ -14,7 +17,7 @@ export default function Countdown() {
     document.addEventListener('visibilitychange', vis);
     return () => { clearInterval(id); document.removeEventListener('visibilitychange', vis); };
   }, []);
-  const ms = Math.max(0, TARGET - now);
+  const ms = Math.max(0, nextChristmas(now) - now);
   const parts = [[Math.floor(ms / 86400000), 'days'], [Math.floor(ms / 3600000) % 24, 'hours'], [Math.floor(ms / 60000) % 60, 'minutes'], [Math.floor(ms / 1000) % 60, 'seconds']];
   return (
     <section className="countdown" aria-label={t('countdownTitle')}>

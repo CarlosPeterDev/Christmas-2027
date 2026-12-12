@@ -88,3 +88,14 @@ Scores, quality, and your card draft are stored in `localStorage` only; *Setting
 
 ### Testing status
 Tested in headless Chromium (fake camera): card layout/tabs/stickers/frames/PNG export at phone size, Arabic RTL, the new games, studio controls, offline reload. **Not tested:** real hand gestures with a physical hand, real phones/iOS, the real share sheet, Vercel deployment.
+
+## What's new in v3
+- Intro is a full animation and always shown (no auto-skip).
+- **Sky Gift Shot** (`public/skyshot/`): the Christmas edition of Carlos's hand-controlled SKYSHOT (original in `CarlosPeterDev/skyshot`) — gifts instead of birds, snow, local MediaPipe + font (offline), landscape only, share-your-score button.
+- **Santa Run** (Dino-style, both orientations), catcher with Santa + smart spawning (portrait), sleigh flight (portrait).
+- Share buttons on every game (score, best, link, "Made by Carlos Peter Ramsis"); card share adds text + link; card preview before saving.
+- Hand Particles: auto graphics (targets ~15+ FPS), brighter, faster, two-hand shapes, showcase of all shapes when no hand, landscape only.
+- Music modal with several synthesized public-domain carols on every screen; next Christmas countdown; device-language default.
+
+### Tested vs not tested (v3)
+Tested in headless Chromium: intro stays until tapped, Santa catcher, Santa Run, card preview/download, Sky Gift Shot page loads with local hand model. **Not tested:** real hand tracking in Sky Gift Shot / studio gestures with a physical hand, real phones, share sheets, Vercel deployment.

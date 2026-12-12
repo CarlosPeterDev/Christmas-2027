@@ -2,13 +2,15 @@ import { useState } from 'react';
 import { useT } from '../lib/i18n';
 import { useDocFullscreen } from '../lib/docFullscreen';
 import { useSfx } from '../lib/sound';
-import { useMusic } from '../lib/music';
+import { useSong } from '../lib/music';
 import { useInstall } from '../lib/install';
 
 export function FullscreenButton({ className = 'btn btn-sm btn-icon' }) {
   const { t } = useT();
   const fs = useDocFullscreen();
+  const { standalone } = useInstall();
   const [hint, setHint] = useState(false);
+  if (standalone) return null; // an installed app already runs full-screen
   const click = async () => {
     if (!fs.supported) { setHint(true); setTimeout(() => setHint(false), 3500); return; }
     await fs.toggle();
@@ -30,10 +32,34 @@ export function SoundButton({ className = 'btn btn-sm btn-icon' }) {
 }
 
 export function MusicButton({ className = 'btn btn-sm btn-icon' }) {
-  const { t } = useT();
-  const [on, toggle] = useMusic();
-  const label = on ? t('musicOn') : t('musicOff');
-  return <button className={className} onClick={toggle} aria-pressed={on} aria-label={label} title={label}>{on ? '🎵' : '🎶'}</button>;
+  const { t, lang } = useT();
+  const m = useSong();
+  const [open, setOpen] = useState(false);
+  const label = m.on ? t('musicOn') : t('musicOff');
+  return (
+    <>
+      <button className={className} onClick={() => setOpen(true)} aria-label={label} title={label}>{m.on ? '🎵' : '🎶'}</button>
+      {open && (
+        <div className="modal" role="dialog" aria-modal="true" aria-label={t('musicTitle')} onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
+          <div className="modal-card">
+            <h3>🎶 {t('musicTitle')}</h3>
+            <div className="song-list">
+              {m.list.map((s, i) => (
+                <button key={s.id} className={`song${m.index === i && m.on ? ' on' : ''}`} onClick={() => m.choose(i)}>
+                  <span>{m.index === i && m.on ? '▶' : '♪'}</span> {s.name[lang] || s.name.en}
+                </button>
+              ))}
+            </div>
+            <div className="row">
+              <button className="btn btn-primary" onClick={m.toggle}>{m.on ? t('musicStop') : t('musicPlay')}</button>
+              {m.on && <button className="btn" onClick={m.next}>{t('musicNext')}</button>}
+              <button className="btn" onClick={() => setOpen(false)}>{t('close')}</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
 }
 
 export function LangButton({ className = 'btn btn-sm' }) {

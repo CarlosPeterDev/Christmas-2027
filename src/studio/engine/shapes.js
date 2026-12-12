@@ -8,6 +8,8 @@ import {
   reindeerSpec,
   giftSpec,
   snowflakeSpec,
+  starSpec,
+  emojiSpec,
   sleighSpec,
 } from './artShapes';
 
@@ -76,6 +78,14 @@ export const SHAPE_CATALOG = [
     gesture: '5 Fingers (Open)',
     badge: '5',
     description: '6-pointed geometric snowflake emerging from a frost cloud',
+  },
+  {
+    id: 'star',
+    name: 'Golden Star',
+    pack: 'holiday',
+    gesture: '5 Fingers (Open)',
+    badge: '⭐',
+    description: 'Glowing golden Christmas star',
   },
   {
     id: 'sleigh',
@@ -255,6 +265,7 @@ const generateSnowman = built(snowmanSpec, { targetH: 4.2 });
 const generateTree = built(treeSpec, { targetH: 4.4 });
 const generateReindeer = built(reindeerSpec, { targetH: 4.2 });
 const generateGift = built(giftSpec, { targetH: 3.9 });
+const generateStar = built(starSpec, { targetH: 4.0 });
 const generateSnowflake = built(snowflakeSpec, { targetH: 4.0 });
 const generateSleigh = built(sleighSpec, { targetH: 3.4, maxW: 6.8 });
 
@@ -553,6 +564,7 @@ function generateIntro2027(count, rand) {
 
 export function generateShapeData(shapeId, count, customText = 'HAPPY 2027') {
   const rand = mulberry32(20271225);
+  if (typeof shapeId === 'string' && shapeId.startsWith('e:')) return sampleParts(emojiSpec(shapeId.slice(2)), { count, rand, targetH: 3.8 });
   switch (shapeId) {
     case 'intro2027':
       return generateIntro2027(count, rand);
@@ -564,6 +576,8 @@ export function generateShapeData(shapeId, count, customText = 'HAPPY 2027') {
       return generateReindeer(count, rand);
     case 'gift':
       return generateGift(count, rand);
+    case 'star':
+      return generateStar(count, rand);
     case 'snowflake':
       return generateSnowflake(count, rand);
     case 'sleigh':
