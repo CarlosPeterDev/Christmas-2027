@@ -3,7 +3,7 @@
 # 🎄 Merry Christmas 2027
 
 **A tiny interactive Christmas world — games, gift cards and hand-controlled magic.**
-No sign-up · no tracking · no servers · everything runs on your device, even offline.
+No sign-up · everything runs on your device, even offline.
 
 [![Live](https://img.shields.io/badge/▶_Play-christmas--2027--carlos.vercel.app-d7263d?style=for-the-badge)](https://christmas-2027-carlos.vercel.app/)
 ![React](https://img.shields.io/badge/React_18-20232a?logo=react&logoColor=61dafb)
@@ -113,7 +113,7 @@ flowchart TB
 - **Lazy sections.** Three.js and MediaPipe only download when the studio opens.
 - **Music.** Public-domain carols are synthesised in the browser (Web Audio) — six songs, no audio files.
 - **Share everything.** Scores, snowmen and cards share as images with a link back to the site; the site itself asks politely to be shared after 3 tool closes, then 4, 5, 6…
-- **Privacy.** The camera is opt-in and processed on the device; nothing leaves the phone.
+- **Privacy.** The camera is opt-in and processed on the device; video never leaves the phone. The site only counts anonymous visits (no personal data).
 
 | Area | Choices |
 |---|---|

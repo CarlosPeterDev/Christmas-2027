@@ -13,6 +13,11 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
   });
 }
 
+// Count one anonymous visit per browser session (production only, ignored if it fails or offline).
+if (import.meta.env.PROD && navigator.onLine) {
+  try { if (!sessionStorage.getItem('xmas27:v')) { sessionStorage.setItem('xmas27:v', '1'); fetch('/api/visit', { method: 'POST', keepalive: true }).catch(() => {}); } } catch {}
+}
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <App />
