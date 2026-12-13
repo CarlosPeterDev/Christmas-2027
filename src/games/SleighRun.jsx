@@ -61,7 +61,6 @@ export default function SleighRun() {
         const kind = (Math.random() * 4) | 0; const sizes = [[2.2, 2.6], [2.6, 4.0], [4.2, 1.6], [1.6, 3.0]][kind];
         const ow = sizes[0] * u, oh = sizes[1] * u;
         s.obs.push({ x: w + 30, w: ow, h: oh, kind });
-        if (Math.random() < 0.6) s.gifts.push({ x: w + 30 + ow / 2 + u * (3 + Math.random() * 3), y: u * (2.6 + Math.random() * 2.8), got: false, c: (Math.random() * 3) | 0 });
         // gap is always jumpable: air time * speed * safety
         const air = AIR + 0.25;
         s.nextObs = speed * air * (1.15 + Math.random() * 0.9) + ow;
@@ -87,7 +86,7 @@ export default function SleighRun() {
 
   return (
     <div className="game">
-      <div className="hud"><span>{t('score')} <b>{hud.score}</b></span><span>🎁 <b>{hud.gifts}</b></span><span>{t('best')} <b>{best}</b></span></div>
+      <div className="hud"><span>{t('score')} <b>{hud.score}</b></span><span>{t('best')} <b>{best}</b></span></div>
       <div className="stage" ref={stageRef} style={{ cursor: 'pointer' }}>
         <canvas ref={canvasRef} aria-label={t('gRun')} />
         {phase === 'idle' && (<div className="overlay"><h3>{t('gRun')} 🛷</h3><p>{t('runHelp')}</p><button className="btn btn-primary" onClick={start}>{t('start')}</button></div>)}
