@@ -9,7 +9,7 @@ const GAMES = [
   { id: 'catcher', need: 'portrait', icon: '🎁', title: 'gCatcher', text: 'gCatcherText', Comp: lazy(() => import('./GiftCatcher')), best: (t) => { const b = getItem('best.catcher'); return b != null ? t('bestScore', { n: b }) : ''; } },
   { id: 'sleigh', need: 'portrait', icon: '🛷', title: 'gSleigh', text: 'gSleighText', Comp: lazy(() => import('./SleighFlight')), best: (t) => { const b = getItem('best.sleigh'); return b != null ? t('bestGifts', { n: b }) : ''; } },
   { id: 'run', icon: '🏃', title: 'gRun', text: 'gRunText', Comp: lazy(() => import('./SleighRun')), best: (t) => { const b = getItem('best.run'); return b != null ? t('bestScore', { n: b }) : ''; } },
-  { id: 'shot', bare: true, icon: '🎯', title: 'gShot', text: 'gShotText', Comp: lazy(() => import('./SkyShot')), best: (t) => { const b = getItem('best.shot'); return b != null ? t('bestScore', { n: b }) : ''; } },
+  { id: 'shot', own: true, icon: '🎯', title: 'gShot', text: 'gShotText', Comp: lazy(() => import('./SkyShot')), best: (t) => { const b = getItem('best.shot'); return b != null ? t('bestScore', { n: b }) : ''; } },
   { id: 'reaction', icon: '⚡', title: 'gReaction', text: 'gReactionText', Comp: lazy(() => import('./ReactionTest')), best: (t) => { const b = getItem('best.reaction'); return b != null ? t('bestMs', { n: b }) : ''; } },
   { id: 'mystery', icon: '🎀', title: 'gMystery', text: 'gMysteryText', Comp: lazy(() => import('./MysteryGift')), best: (t) => { const b = getItem('best.mystery'); return b != null ? t('bestPts', { n: b }) : ''; } },
   { id: 'wheel', icon: '🎡', title: 'gWheel', text: 'gWheelText', Comp: lazy(() => import('./ChristmasWheel')), best: (t) => { const b = getItem('wheel.spins'); return b ? t('spinsSoFar', { n: b }) : ''; } },
@@ -22,7 +22,7 @@ export default function GamesSection({ sub, go }) {
   const game = GAMES.find((g) => g.id === sub);
   if (game) {
     const G = game.Comp;
-    if (game.bare) return <Suspense fallback={<Loading />}><G /></Suspense>;
+    if (game.own) return <Suspense fallback={<Loading />}><G go={go} /></Suspense>;
     const inner = (
       <Screen title={t(game.title)} onBack={() => go('games')} backLabel={t('games')} sound>
         <Suspense fallback={<Loading />}><G /></Suspense>

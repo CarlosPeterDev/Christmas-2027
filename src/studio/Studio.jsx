@@ -129,9 +129,9 @@ function StudioInner({ onBack, quality: qualityPref }) {
     const id = setInterval(() => {
       if (document.hidden) return;
       const now = performance.now();
-      if (now - lastHand.current < 3000 || now - manual.current < 3000 || ptr.current.down) return;
+      if (now - lastHand.current < 1500 || now - manual.current < 1500 || ptr.current.down) return;
       setShape((p) => SHOWCASE[(SHOWCASE.indexOf(p) + 1) % SHOWCASE.length]);
-    }, 5000);
+    }, 4000);
     return () => clearInterval(id);
   }, []);
 

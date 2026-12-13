@@ -5,6 +5,7 @@ import Settings from './components/Settings';
 import ErrorBoundary from './components/ErrorBoundary';
 import Loading from './components/Loading';
 import { useHashRoute } from './lib/useHashRoute';
+import SharePrompt, { useSharePrompt } from './components/SharePrompt';
 import { LangProvider } from './lib/i18n';
 import { loadQualityPref, resolveQuality, saveQualityPref } from './lib/quality';
 
@@ -17,6 +18,7 @@ function Inner() {
   const [route, go] = useHashRoute();
   const [showIntro, setShowIntro] = useState(true);
   const [settings, setSettings] = useState(false);
+  const [promptOpen, closePrompt] = useSharePrompt(route);
   const [qualityPref, setQualityPref] = useState(loadQualityPref);
 
   const finishIntro = useCallback(() => {
@@ -39,6 +41,7 @@ function Inner() {
       <ErrorBoundary key={route} onBack={home}>
         <Suspense fallback={<Loading />}>{page}</Suspense>
       </ErrorBoundary>
+      {promptOpen && !showIntro && <SharePrompt onClose={closePrompt} />}
       {settings && <Settings quality={qualityPref} onQuality={changeQuality} onClose={() => setSettings(false)} />}
     </>
   );

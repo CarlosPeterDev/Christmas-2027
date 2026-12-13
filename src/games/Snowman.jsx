@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useT } from '../lib/i18n';
 import { sfx } from '../lib/sound';
+import { SITE_URL, shareImage } from '../lib/share';
 
 const C6 = ['🔴', '🔵', '🟢', '🟡', '🟣', '⚫'];
 const COL = ['#d7263d', '#3a6fe0', '#1f8a5b', '#f6c85f', '#9b59d0', '#222222'];
@@ -67,6 +68,10 @@ export default function Snowman() {
     const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; drawSnowman(c.getContext('2d'), 1080, 1350, st);
     c.toBlob((b) => { const url = URL.createObjectURL(b); const a = document.createElement('a'); a.href = url; a.download = 'my-snowman.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); setToast(t('smSaved')); setTimeout(() => setToast(''), 2200); }, 'image/png');
   };
+  const share = () => {
+    const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; drawSnowman(c.getContext('2d'), 1080, 1350, st);
+    c.toBlob(async (b) => { const r = await shareImage(b, `${t('smShareText', { url: SITE_URL })}\n— ${t('madeBy')}`, 'my-snowman.png'); if (r === 'copied') { setToast(t('shareCopied')); setTimeout(() => setToast(''), 2400); } }, 'image/png');
+  };
   const cur = TABS.find((x) => x.id === tab);
   return (
     <div className="game">
@@ -82,7 +87,7 @@ export default function Snowman() {
         ))}
         {tab === 'name' && <input className="input" dir="auto" maxLength={20} value={st.name} onChange={(e) => setSt({ ...st, name: e.target.value })} placeholder={lang === 'ar' ? 'اسم رجل الثلج (اختياري)' : 'Snowman’s name (optional)'} />}
       </div>
-      <div className="controls"><button className="btn btn-sm" onClick={random}>{t('smRandom')}</button><button className="btn btn-sm btn-primary" onClick={save}>{t('smSave')}</button></div>
+      <div className="controls"><button className="btn btn-sm" onClick={random}>{t('smRandom')}</button><button className="btn btn-sm btn-primary" onClick={save}>{t('smSave')}</button><button className="btn btn-sm btn-green" onClick={share}>{t('shareBtn')}</button></div>
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   );

@@ -1,101 +1,154 @@
-# Merry Christmas 2027 🎄
+<div align="center">
 
-A small interactive Christmas world: **five mini-games**, a **greeting-card creator** (English / Arabic / emoji, PNG export) and the **Hand Particles Christmas Studio** (your `hand-particles-2027` engine). No accounts, no API keys, no tracking. Installable (PWA) and usable offline.
+# 🎄 Merry Christmas 2027
 
-## Run
+**A tiny interactive Christmas world — games, gift cards and hand-controlled magic.**
+No sign-up · no tracking · no servers · everything runs on your device, even offline.
 
-```bash
-npm install
-npm run dev        # http://localhost:5173
-npm run build      # production build -> dist/
-npm run preview    # serve dist/ locally
+[![Live](https://img.shields.io/badge/▶_Play-christmas--2027--carlos.vercel.app-d7263d?style=for-the-badge)](https://christmas-2027-carlos.vercel.app/)
+![React](https://img.shields.io/badge/React_18-20232a?logo=react&logoColor=61dafb)
+![Vite](https://img.shields.io/badge/Vite_5-646cff?logo=vite&logoColor=white)
+![Three.js](https://img.shields.io/badge/Three.js-000?logo=threedotjs&logoColor=white)
+![MediaPipe](https://img.shields.io/badge/MediaPipe_Hands-0097a7)
+![PWA](https://img.shields.io/badge/PWA-offline_ready-2aa774)
+![Languages](https://img.shields.io/badge/EN_·_AR-RTL_supported-ffd166)
+![Cost](https://img.shields.io/badge/running_cost-$0-1f8a5b)
+![Open source](https://img.shields.io/badge/open_source-yes-brightgreen)
+
+<img src="docs/banner.png" alt="Merry Christmas 2027 — screens" width="100%">
+
+</div>
+
+---
+
+## ✨ What is it?
+
+A Christmas gift for friends and family, built as a single installable web app. Open it on a phone, play a game, make a gift card in Arabic or English, or wave your hand at the camera and watch particles turn into snowmen, trees and sleighs.
+
+It was designed around three rules: **mobile first**, **works offline**, and **costs nothing to run** (static hosting only, no paid API, no backend).
+
+## 🧭 The four worlds
+
+| | |
+|---|---|
+| **🎮 Games** — nine mini-games, each with best scores saved on your device and a *challenge a friend* share image. | **💌 Gift card creator** — 40+ drawn backgrounds, your own photo, stickers, frames, fonts, Arabic/RTL, preview, PNG download or share. |
+| **✨ Hand Particles Studio** — 30+ shapes shaped by your fingers. Camera stays on-device; nothing is uploaded. | **🎯 Sky Gift Shot** — a hand-controlled shooter: aim with your index finger, hit Santa's flying gifts. |
+
+<table>
+<tr>
+<td align="center"><img src="docs/screenshots/games.png" width="200"><br><sub>Games hub</sub></td>
+<td align="center"><img src="docs/screenshots/catcher.png" width="200"><br><sub>Santa's Gift Catcher</sub></td>
+<td align="center"><img src="docs/screenshots/run.png" width="200"><br><sub>Sleigh Run (Dino-style)</sub></td>
+<td align="center"><img src="docs/screenshots/snowman.png" width="200"><br><sub>Snowman builder</sub></td>
+<td align="center"><img src="docs/screenshots/card.png" width="200"><br><sub>Gift card creator</sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td align="center"><img src="docs/screenshots/studio.png" width="420"><br><sub>Hand Particles — a snowman assembling itself</sub></td>
+<td align="center"><img src="docs/screenshots/skyshot.png" width="420"><br><sub>Sky Gift Shot — Christmas edition</sub></td>
+</tr>
+</table>
+
+## 🎮 Games at a glance
+
+| Game | How it plays | Orientation |
+|---|---|---|
+| 🎁 **Santa's Gift Catcher** | Slide Santa's sack under falling gifts. Missed gift = lost life, coal appears more over time. Spawns are checked so two gifts are never impossible to catch at once. | Portrait |
+| 🛷 **Sleigh Flight** | Flappy-style: tap to flap the reindeer team through candy-cane gates, collect gifts. | Portrait |
+| 🏃 **Sleigh Run** | Chrome-Dino-style endless runner; every press is the same jump height. | Both |
+| 🎯 **Sky Gift Shot** | Hand-tracked aiming, auto-fire snowballs, 3-second calibration. | Landscape |
+| ⚡ **Reaction Test** | Wait for green, tap fast. | Both |
+| 🎀 **Guess What's Inside** | 500+ clues; a seen-list makes repeats very rare. | Both |
+| 🎡 **Spin the Wheel** | Six categories, 100+ items each, no repeats until all are seen. | Both |
+| 🃏 **Memory Match** | Three difficulties. | Both |
+| ⛄ **Snowman Builder** | Eight customisation tabs, save or share the picture. | Both |
+
+## 🖐️ Hand Particles — one sign, one shape
+
+Every hand sign owns **one fixed shape**, so what you see never changes behind your back. With no hand in view the studio shows all the shapes one after another.
+
+```mermaid
+flowchart LR
+  C[📷 Camera frame] --> M[MediaPipe Hands<br/>21 landmarks / hand]
+  M --> G{Gesture<br/>classifier}
+  G -->|finger pattern, 2 hands, heart, OK| S[Shape id]
+  G -->|other hand's fingers| K[Colour]
+  G -->|fast open palm| B[Burst]
+  S --> P[Particle sampler<br/>drawn parts → points]
+  P --> R[WebGL particles<br/>auto quality ≥ 15 FPS]
+  K --> R
+  B --> R
 ```
 
-## Deploy on Vercel
+| Sign | Shape | Sign | Shape |
+|---|---|---|---|
+| ☝️ Index only | 🪄 Magic wizard wand (draws light) | ✊ Fist | 🛷 Santa's sleigh |
+| 🖐️ Open hand | ⭐ Golden star | 👍 Thumb | ⛄ Snowman |
+| ✌️ Index + middle | 🎄 Tree | 🫶 Two-hand heart | ❤️ Heart |
+| 👌 OK | ❄️ Snowflake | 🙌 Both hands, 10 fingers | 🎆 Fireworks |
 
-1. Import this GitHub repo in Vercel (framework: **Vite**, auto-detected).
-2. Build command `npm run build`, output directory `dist` (already in `vercel.json`).
-3. Deploy. No environment variables are needed. `vercel.json` rewrites unknown routes to `index.html`, sets `no-cache` on `sw.js` and long-term caching on hashed assets.
+…plus every other finger combination (32 on one hand, 5 on two hands) — the in-app **Guide** lists them all. The other hand's fingers change the colour, and a fast open palm makes a burst.
 
-The camera needs **HTTPS** (Vercel provides it) or `localhost`.
+**Auto graphics:** the particle count rises while the frame rate is healthy and falls when it drops below ~15 FPS. You can also fix it to Very low → Ultra in Settings.
 
-## What's inside
+## 🧱 How it is built
 
-| Section | Route | Notes |
-| --- | --- | --- |
-| Home + intro | `#/` | CSS-only layered title, light 2D snow, Skip button, no autoplay audio, honours `prefers-reduced-motion` |
-| Games hub | `#/games` | Gift Catcher, Reaction Test, Guess What's Inside, Spin the Wheel (+ link to the Studio as game 5) |
-| Card creator | `#/card` | 13 drawn scenes + 6 particle designs, 3 layouts, live preview = export renderer |
-| Studio | `#/studio` | Three.js + MediaPipe, loaded only when opened |
-
-Hash routes are used so refresh and offline deep links work on any static host.
-
-## Project structure
-
-```
-src/
-  App.jsx                 routing, lazy sections, settings
-  components/             Intro, Home, Screen (back + fullscreen frame), Snow, Settings, ErrorBoundary
-  lib/                    storage, fullscreen (API + full-viewport fallback), quality, offline status, hash route
-  games/                  GamesSection, GiftCatcher, ReactionTest, MysteryGift (+ mysteryBank.js), ChristmasWheel (+ wheelData.js)
-  cards/                  CardCreator, renderCard.js (text layout + drawing), backgrounds.js (all art, procedural)
-  studio/                 Studio (UI + camera + pointer fallback), ParticleCanvas, engine/ (your shapes, hand tracker, audio)
-public/                   manifest, icons, offline.html
-sw-template.js            service worker; build emits dist/sw.js with the precache list
-vite.config.js            MediaPipe asset copy + service-worker plugin + three.js chunk
+```mermaid
+flowchart TB
+  subgraph Browser["📱 Browser / installed PWA — everything happens here"]
+    UI[React 18 UI<br/>hash routes · EN/AR i18n]
+    UI --> G[🎮 Canvas games]
+    UI --> K[💌 Card renderer<br/>one drawCard() for preview + export]
+    UI --> S[✨ Studio chunk<br/>Three.js + MediaPipe]
+    UI --> SK[🎯 Sky Gift Shot<br/>standalone page]
+    SW[(Service worker<br/>offline cache)]
+    LS[(localStorage<br/>scores · settings)]
+  end
+  Host[Static hosting — Vercel free tier] --> Browser
 ```
 
-### Extending
-* **Mystery gifts:** append an object to `src/games/mysteryBank.js`.
-* **Wheel surprises:** add strings to `src/games/wheelData.js`.
-* **Card backgrounds:** add a `{ id, name, draw(ctx, w, h) }` entry to `BACKGROUNDS` in `src/cards/backgrounds.js`.
-* **Future game "Decorate With Your Hands":** add a lazy route in `App.jsx`; `Studio.jsx` shows the camera/tracker pattern to reuse (`HandTrackerService` in `src/studio/engine`).
+- **Local-first.** Hand tracking models, fonts and carols ship with the app; no CDN, no API keys.
+- **Lazy sections.** Three.js and MediaPipe only download when the studio opens.
+- **Music.** Public-domain carols are synthesised in the browser (Web Audio) — six songs, no audio files.
+- **Share everything.** Scores, snowmen and cards share as images with a link back to the site; the site itself asks politely to be shared after 3 tool closes, then 4, 5, 6…
+- **Privacy.** The camera is opt-in and processed on the device; nothing leaves the phone.
 
-## How the Hand Particles engine is integrated
+| Area | Choices |
+|---|---|
+| UI | React 18, hash routing, custom CSS, RTL-aware |
+| Graphics | Canvas 2D (games, cards) · Three.js shaders (particles) |
+| Tracking | MediaPipe Hands (local WASM + model) |
+| Offline | Custom service worker, installable manifest |
+| Languages | English + Arabic, device language picked on first visit |
+| Cost | $0 — static files only |
 
-The code from `CarlosPeterDev/hand-particles-2027` was **moved in, not rewritten**: `shapes.js`, `artShapes.js`, `handTracker.js`, `audioEngine.js` and `ParticleCanvas.jsx` live in `src/studio/`. The studio is one lazy chunk, so the home page never loads Three.js or MediaPipe.
+## 🌍 Languages & accessibility
 
-Changes made to the original code (all required by this project's goals):
-* **Camera is opt-in.** The original auto-started it on load; the studio now starts it only on *Enable camera*, with a status pill and an immediate *Stop camera*. Tracks and the tracker are released on stop and when leaving the studio; a second camera instance cannot be started.
-* `ParticleCanvas`: pauses rendering while the tab is hidden, disposes renderer/geometry/context on unmount, sizes via `ResizeObserver` (needed for fullscreen), caps pixel ratio by quality, and no longer uses `preserveDrawingBuffer` (PNG capture renders then reads the frame).
-* New studio UI that the original lacked: quality selector (Very Low / Low / Normal / High / Auto), fullscreen, PNG screenshot, gesture guide, music toggle (off until clicked), touch/mouse fallback (drag to move, tap to burst, drag with the wand).
-* `generateGalaxy`: the disc is now tilted toward the viewer (it was edge-on because the scene has no rotation).
-* "Magic Christmas Tree" is the label for the existing 2-finger tree mode; there is no separate duplicate game.
-* **Cards:** the particle designs call the same `generateShapeData` generators and draw them on a 2D canvas (no second WebGL scene). The greeting itself is drawn with a separate canvas text layout that wraps long text, handles RTL/LTR per paragraph and never truncates (it shrinks to fit and says so).
+- Arabic and English everywhere, including the gift-card text (RTL layout, Cairo / Amiri fonts).
+- Reduced-motion support, large touch targets, works in portrait and landscape (rotate prompts where a game needs one).
+- Fullscreen on every screen, hidden automatically when the app is installed.
 
-## Privacy
-Scores, quality, and your card draft are stored in `localStorage` only; *Settings → Clear saved data* removes them. Camera frames are processed in the browser and never uploaded. Fonts, images and the MediaPipe model files are all served from this site (no CDN).
+## 🗺️ Status
 
-## Offline
-`sw.js` precaches the app shell, the four games and the card creator on first load. Three.js, the Studio and the MediaPipe files are cached the first time you open the Studio / use the camera while online. *Settings* reports what is actually in the cache.
+| Area | State |
+|---|---|
+| Games, cards, studio UI, offline, share flows | ✅ tested in headless Chromium |
+| Real hand gestures with a physical hand, real phones, system share sheets | ⚠️ not yet tested by the author on devices — feedback welcome |
 
-## Known limitations
-* Real hand gestures were not exercised with a physical hand during development (headless test camera only); tracker code is unchanged from the original.
-* The original canvas ignores the tracker's pinch / two-hand scale values (fixed scale by design), so those are not wired to the visuals.
-* iPhone Safari has no Fullscreen API for non-video elements, so the full-viewport fallback is used there.
-* The custom 3D text shape in the studio keeps its original short-text limit (input capped at 16 characters). Cards do not use it.
-* Offline camera tracking requires one online use first (the ~24 MB MediaPipe files are not precached to keep the first load light).
+## 🤝 Open source
 
+The whole project is open — read it, fork it, send a gift card. Issues and pull requests are welcome.
 
-## What's new in v2
+The hand-controlled shooter started as **[SKYSHOT](https://github.com/CarlosPeterDev/skyshot)** and was re-dressed for Christmas here.
 
-- **English / العربية** switch for the whole site (full RTL), plus Arabic-friendly fonts (Cairo, Amiri) bundled locally.
-- **Fullscreen** button on every screen (whole site) and an **Install app** button (native prompt, or instructions on iOS).
-- **Games:** Gift Catcher rebalanced (+1 per gift, no coal early, gentle ramp); new **Santa's Sleigh Flight** (tap to leap, collect gifts, hit a pole and Santa loses), **Memory Match**, **Build-a-Snowman**; sound effects and optional music (off by default).
-- **Countdown to Christmas 2027** and a **daily surprise** on the home screen.
-- **Card creator:** no-scroll mobile layout (card + layout choice + bottom tabs), 12 new drawn designs, your own photo (stays on device), stickers, frames, effects, 4 font styles, editable title, Arabic support.
-- **Hand Particles Studio:** only Back + Guide; camera starts automatically when the studio opens (video never leaves the device); a showcase cycles the figures when no hand is visible; figures are built from at most 6 solid pieces (gift = 4 box sides + ribbon + bow).
+---
 
-### Testing status
-Tested in headless Chromium (fake camera): card layout/tabs/stickers/frames/PNG export at phone size, Arabic RTL, the new games, studio controls, offline reload. **Not tested:** real hand gestures with a physical hand, real phones/iOS, the real share sheet, Vercel deployment.
+<div align="center">
 
-## What's new in v3
-- Intro is a full animation and always shown (no auto-skip).
-- **Sky Gift Shot** (`public/skyshot/`): the Christmas edition of Carlos's hand-controlled SKYSHOT (original in `CarlosPeterDev/skyshot`) — gifts instead of birds, snow, local MediaPipe + font (offline), landscape only, share-your-score button.
-- **Santa Run** (Dino-style, both orientations), catcher with Santa + smart spawning (portrait), sleigh flight (portrait).
-- Share buttons on every game (score, best, link, "Made by Carlos Peter Ramsis"); card share adds text + link; card preview before saving.
-- Hand Particles: auto graphics (targets ~15+ FPS), brighter, faster, two-hand shapes, showcase of all shapes when no hand, landscape only.
-- Music modal with several synthesized public-domain carols on every screen; next Christmas countdown; device-language default.
+Made with ❄️ by **Carlos Peter Ramsis** · Merry Christmas 2027 🎁
 
-### Tested vs not tested (v3)
-Tested in headless Chromium: intro stays until tapped, Santa catcher, Santa Run, card preview/download, Sky Gift Shot page loads with local hand model. **Not tested:** real hand tracking in Sky Gift Shot / studio gestures with a physical hand, real phones, share sheets, Vercel deployment.
+<sub>Quick start for developers: <code>npm install</code> → <code>npm run dev</code> · build with <code>npm run build</code></sub>
+
+</div>

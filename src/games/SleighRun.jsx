@@ -28,7 +28,7 @@ export default function SleighRun() {
     return () => ro.disconnect();
   }, []);
 
-  const jump = () => { const s = g.current; if (phaseRef.current !== 'playing' || !s.onGround) return; s.vy = -s.h * 1.5; s.onGround = false; sfx('click'); };
+  const jump = () => { const s = g.current; if (phaseRef.current !== 'playing' || !s.onGround) return; s.vy = -4 * (s.u * 5.6) / AIR; s.onGround = false; sfx('click'); };
   const release = () => {}; // every press gives the same fixed jump height
 
   const start = () => {
@@ -56,15 +56,15 @@ export default function SleighRun() {
       const speed = Math.min(w * 1.1, w * 0.5 + s.t * (w * 0.012)); // px/s, gets faster
       s.dist += speed * dt;
       // jump physics (y is height above ground, positive up)
-      if (!s.onGround) { s.vy += h * (s.holding && s.vy < 0 ? 2.6 : 4.4) * dt; s.y -= s.vy * dt; if (s.y <= 0) { s.y = 0; s.vy = 0; s.onGround = true; } }
+      if (!s.onGround) { s.vy += ((8 * s.u * 5.6) / (AIR * AIR)) * dt; s.y -= s.vy * dt; if (s.y <= 0) { s.y = 0; s.vy = 0; s.onGround = true; } }
       s.nextObs -= speed * dt;
       if (s.nextObs <= 0) {
         const kind = (Math.random() * 4) | 0; const sizes = [[2.2, 2.6], [2.6, 4.0], [4.2, 1.6], [1.6, 3.0]][kind];
         const ow = sizes[0] * u, oh = sizes[1] * u;
         s.obs.push({ x: w + 30, w: ow, h: oh, kind });
-        if (Math.random() < 0.6) s.gifts.push({ x: w + 30 + ow / 2 + u * (3 + Math.random() * 3), y: u * (3.4 + Math.random() * 3.2), got: false, c: (Math.random() * 3) | 0 });
+        if (Math.random() < 0.6) s.gifts.push({ x: w + 30 + ow / 2 + u * (3 + Math.random() * 3), y: u * (2.6 + Math.random() * 2.8), got: false, c: (Math.random() * 3) | 0 });
         // gap is always jumpable: air time * speed * safety
-        const air = (2 * 1.5) / 4.4 + 0.2;
+        const air = AIR + 0.25;
         s.nextObs = speed * air * (1.15 + Math.random() * 0.9) + ow;
       }
       for (const o of s.obs) o.x -= speed * dt; for (const q of s.gifts) q.x -= speed * dt;
@@ -99,6 +99,7 @@ export default function SleighRun() {
   );
 }
 
+const AIR = 0.85; // seconds in the air; jump height is a fixed 5.6 units
 const GC = ['#e63950', '#2aa774', '#4f7cff'];
 function draw(s) {
   const { ctx, w, h, dpr, u } = s;

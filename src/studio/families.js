@@ -3,9 +3,9 @@
 const FINGERS = { en: ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky'], ar: ['الإبهام', 'السبابة', 'الوسطى', 'البنصر', 'الخنصر'] };
 
 const FIXED = {
-  p00000: 'sleigh', p11111: 'star', p01000: 'magic', p11000: 'magic', p10000: 'snowman',
+  p00000: 'sleigh', p11111: 'star', p10000: 'snowman',
   p01100: 'tree', p01110: 'reindeer', p01111: 'gift', p01001: 'saturn', p10001: 'galaxy',
-  ok: 'snowflake', heart: 'heart',
+  ok: 'snowflake', heart: 'heart', wand: 'magic',
   t6: 'e:🔔', t7: 'e:🎅', t8: 'e:🏠', t9: 'e:🍬', t10: 'fireworks',
 };
 const POOL = ['e:🐧', 'e:🐻‍❄️', 'e:🧝', 'e:🕯️', 'e:🦉', 'e:🍪', 'e:🧦', 'e:🌙', 'e:☀️', 'e:🚀', 'e:🎈', 'e:🎀', 'e:🤶', 'e:🧸', 'e:⛪', 'e:🏰', 'e:🍭', 'e:🎂', 'e:🎆', 'e:💎', 'e:👑', 'e:🌈', 'e:☁️', 'e:🎉'];
@@ -48,6 +48,7 @@ const SPECIAL = [
   ['🙌', { en: 'Both hands: 10 fingers', ar: 'يدان: 10 أصابع' }, 't10'],
 ];
 export const GUIDE = [
+  ['☝️', { en: 'Index finger only — the magic wizard wand (draws light as you move)', ar: 'السبابة فقط — عصا الساحر السحرية (ترسم ضوءاً أثناء الحركة)' }, shapeName('magic')],
   ...SPECIAL.map(([ic, g, k]) => [ic, g, shapeName(SHAPE_OF[k])]),
-  ...Object.keys(SHAPE_OF).filter((k) => /^p\d{5}$/.test(k) && k !== 'p11000').map((k) => ['✋', patternText(k), shapeName(SHAPE_OF[k])]),
+  ...Object.keys(SHAPE_OF).filter((k) => /^p\d{5}$/.test(k) && k !== 'p11000' && k !== 'p01000').map((k) => ['✋', patternText(k), shapeName(SHAPE_OF[k])]),
 ];

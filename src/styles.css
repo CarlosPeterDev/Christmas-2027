@@ -393,3 +393,14 @@ html[dir='rtl'] .hud, html[dir='rtl'] .clues li b { direction: rtl; }
   .home-extra { padding: .5rem .7rem; gap: .5rem; }
   .home-foot { margin-top: .3rem; }
 }
+
+/* v3 home layout: two big tiles + "you may like" */
+.dest-grid.two { grid-template-columns: 1fr 1fr; margin: .9rem 0 .4rem; flex: 0 0 auto; }
+.dest-grid.two + .may-like { margin-top: .6rem; }
+.may-like { width: min(1060px, 100%); font-family: var(--serif); color: var(--gold-soft); font-size: 1.15rem; margin: .8rem 0 0; }
+.dest-grid.two + .dest-grid.two { margin-top: .5rem; }
+.dest.shot { background: linear-gradient(155deg, #b23a48 0%, #3a1230 100%); }
+.dest-grid.two + .may-like + .dest-grid.two .dest { min-height: clamp(120px, 20vh, 200px); }
+.gh-link { display: inline-flex; align-items: center; gap: .4rem; text-decoration: none; color: inherit; }
+@media (max-width: 520px) { .dest-grid.two { grid-template-columns: 1fr; } }
+@media (orientation: landscape) and (max-height: 560px) { .dest-grid.two { grid-template-columns: 1fr 1fr !important; } .may-like { font-size: 1rem; margin-top: .2rem; } }

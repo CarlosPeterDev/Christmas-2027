@@ -268,6 +268,7 @@ export class HandTrackerService {
     else if (hands.length < 2 && primary.pinchNorm < 0.3 && curled && !u1) rawGesture = 'heart'; // finger heart
     else if (hands.length < 2 && primary.pinchNorm < 0.3 && u2 && u3 && u4) rawGesture = 'ok';
     else if (hands.length >= 2 && total >= 6) rawGesture = `t${Math.min(10, total)}`;
+    else if (!u2 && !u3 && !u4 && u1) rawGesture = 'wand'; // index finger = magic wizard wand (thumb may be in or out)
     else rawGesture = `p${bits}`; // every finger pattern of one hand is its own fixed shape
 
     this.gestureHistory.push(rawGesture);
