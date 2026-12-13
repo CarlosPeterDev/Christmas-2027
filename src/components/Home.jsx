@@ -36,6 +36,15 @@ export default function Home({ go, onSettings, density }) {
       <nav className="dest-grid two" aria-label="Main sections">{dests.map(tile)}</nav>
       <h3 className="may-like">{t('youMayLike')}</h3>
       <nav className="dest-grid two" aria-label="You may like">{more.map(tile)}</nav>
+      <a className="omni-ad" href="https://play.google.com/store/apps/details?id=com.omniconvert.carlospeter" target="_blank" rel="noopener noreferrer">
+        <img src="/icons/omniconvert.png" alt="" width="72" height="72" loading="lazy" />
+        <span className="omni-txt">
+          <small>{t('adLabel')}</small>
+          <strong>{t('omniTitle')}</strong>
+          <span>{t('omniText')}</span>
+        </span>
+        <span className="omni-btn">{t('omniBtn')}</span>
+      </a>
       <div className="home-extra">
         <Countdown />
         <DailySurprise go={go} />
