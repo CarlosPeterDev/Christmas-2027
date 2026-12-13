@@ -32,7 +32,6 @@ export default function Home({ go, onSettings, density }) {
       <header className="home-head">
         <div className="lights" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i key={i} />)}</div>
         <h1>{t('siteTitle')}</h1>
-        <p>{t('tagline')}</p>
       </header>
       <nav className="dest-grid two" aria-label="Main sections">{dests.map(tile)}</nav>
       <h3 className="may-like">{t('youMayLike')}</h3>
