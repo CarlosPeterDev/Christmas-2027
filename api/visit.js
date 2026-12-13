@@ -4,10 +4,17 @@
 // bot's pinned message, so no database is needed.
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-  if (req.method !== 'POST') return res.status(405).json({ ok: false });
   const token = process.env.TELEGRAM_BOT_TOKEN;
-  if (!token) return res.status(200).json({ ok: false, reason: 'not-configured' });
+  if (!token) return res.status(200).json({ tokenSet: false, ok: false, reason: 'TELEGRAM_BOT_TOKEN-missing-redeploy-after-adding' });
   const api = (m, body) => fetch(`https://api.telegram.org/bot${token}/${m}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) }).then((r) => r.json());
+  if (req.method !== 'POST') {
+    // Owner diagnostics (open /api/visit in a browser): says what is missing, reveals no secrets.
+    try {
+      const me = await api('getMe'); const wh = await api('getWebhookInfo'); const up = await api('getUpdates', { limit: 100 });
+      const chat = (up.result || []).some((u) => u.message && u.message.chat && u.message.chat.type === 'private');
+      return res.status(200).json({ tokenSet: true, tokenValid: !!me.ok, webhookSet: !!(wh.result && wh.result.url), updatesError: up.ok ? null : up.description, chatFound: chat });
+    } catch (e) { return res.status(200).json({ tokenSet: true, error: 'telegram-unreachable' }); }
+  }
   try {
     const up = await api('getUpdates', { limit: 100, allowed_updates: ['message'] });
     const msg = (up.result || []).map((u) => u.message).filter((m) => m && m.chat && m.chat.type === 'private').pop();
