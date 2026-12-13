@@ -103,7 +103,7 @@ const GC = ['#e63950', '#2aa774', '#4f7cff'];
 function draw(s) {
   const { ctx, w, h, dpr, u } = s;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const night = Math.floor(s.score / 150) % 2 === 0;
+  const night = true; // the background stays the same night sky
   const sky = ctx.createLinearGradient(0, 0, 0, h); if (night) { sky.addColorStop(0, '#0a1740'); sky.addColorStop(1, '#2b4a94'); } else { sky.addColorStop(0, '#6ec1ff'); sky.addColorStop(1, '#dff1ff'); }
   ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
   if (night) { ctx.fillStyle = 'rgba(255,255,255,.8)'; for (let i = 0; i < 40; i++) { ctx.beginPath(); ctx.arc((((i * 131.7) - s.dist * 0.03) % w + w) % w, (i * 47.3) % (h * 0.55), 1 + (i % 3) * 0.5, 0, 6.3); ctx.fill(); } ctx.fillStyle = '#fff3c4'; ctx.beginPath(); ctx.arc(w * 0.82, h * 0.16, u * 1.6, 0, 6.3); ctx.fill(); }
