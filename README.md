@@ -130,13 +130,6 @@ flowchart TB
 - Reduced-motion support, large touch targets, works in portrait and landscape (rotate prompts where a game needs one).
 - Fullscreen on every screen, hidden automatically when the app is installed.
 
-## 🗺️ Status
-
-| Area | State |
-|---|---|
-| Games, cards, studio UI, offline, share flows | ✅ tested in headless Chromium |
-| Real hand gestures with a physical hand, real phones, system share sheets | ⚠️ not yet tested by the author on devices — feedback welcome |
-
 ## 🤝 Open source
 
 The whole project is open — read it, fork it, send a gift card. Issues and pull requests are welcome.
