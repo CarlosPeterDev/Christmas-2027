@@ -31,6 +31,18 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Files whose names do not change between versions (pages, skyshot, manifest) are fetched fresh first.
+  const hashed = /\/assets\//.test(url.pathname) || /\/mediapipe\//.test(url.pathname) || /\.(woff2?|png|jpg|svg|wasm|binarypb|tflite|data)$/.test(url.pathname);
+  if (!hashed) {
+    event.respondWith(
+      fetch(req).then((res) => {
+        if (res.ok && res.type === 'basic') { const copy = res.clone(); caches.open(RUNTIME).then((c) => c.put(req, copy)); }
+        return res;
+      }).catch(() => caches.match(req, { ignoreVary: true }).then((hit) => hit || Response.error()))
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(req, { ignoreVary: true }).then((hit) => {
       if (hit) return hit;
