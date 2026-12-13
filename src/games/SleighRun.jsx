@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { getItem, updateBest } from '../lib/storage';
 import { useT } from '../lib/i18n';
 import { sfx } from '../lib/sound';
-import { drawTeam } from '../lib/drawSleigh';
 import ShareScore from '../components/ShareScore';
 
 // Endless runner (Dino style): Santa's sleigh runs by itself, you only jump.
@@ -70,7 +69,7 @@ export default function SleighRun() {
       for (const o of s.obs) o.x -= speed * dt; for (const q of s.gifts) q.x -= speed * dt;
       s.obs = s.obs.filter((o) => o.x > -o.w - 10); s.gifts = s.gifts.filter((q) => q.x > -30 && !q.got);
       const tx = w * 0.22;
-      const hb = { l: tx - u * 2.6, r: tx + u * 3.4, b: s.y, t: s.y + u * 2.8 }; // y measured up from the ground
+      const hb = { l: tx - u * 2.0, r: tx + u * 1.2, b: s.y, t: s.y + u * 4.2 }; // y measured up from the ground
       let dead = false;
       for (const o of s.obs) { const ol = o.x - o.w / 2 + o.w * 0.12, orr = o.x + o.w / 2 - o.w * 0.12; if (hb.r > ol && hb.l < orr && hb.b < o.h * 0.88) dead = true; }
       for (const q of s.gifts) { if (!q.got && Math.abs(q.x - tx) < u * 3 && q.y > hb.b - u && q.y < hb.t + u) { q.got = true; s.got += 1; sfx('catch'); for (let i = 0; i < 8; i++) s.parts.push({ x: q.x, y: q.y, vx: (Math.random() - 0.5) * 200, vy: (Math.random() - 0.8) * 200, life: 0.5 }); } }
@@ -116,8 +115,7 @@ function draw(s) {
   for (const q of s.gifts) { if (q.got) continue; ctx.save(); ctx.translate(q.x, gy - q.y + Math.sin(s.t * 4 + q.x * 0.02) * u * 0.2); const sz = u * 1.5, r = sz / 2; ctx.fillStyle = GC[q.c]; ctx.fillRect(-r, -r * 0.7, sz, sz * 0.85); ctx.fillStyle = '#ffd166'; ctx.fillRect(-sz * 0.07, -r * 0.7, sz * 0.14, sz * 0.85); ctx.restore(); }
   for (const p of s.parts) { ctx.globalAlpha = Math.max(0, p.life * 2); ctx.fillStyle = '#ffd166'; ctx.fillRect(p.x, gy - p.y, 4, 4); } ctx.globalAlpha = 1;
   // team: feet touch the ground at y = 0
-  const tilt = s.onGround ? 0 : Math.max(-0.2, Math.min(0.2, s.vy / (h * 5)));
-  drawTeam(ctx, w * 0.22, gy - u * 1.55 - s.y, u, s.t * (s.onGround ? 2 : 0.4), tilt);
+  drawRunner(ctx, w * 0.22, gy - s.y, u * 1.35, s.t, s.onGround, s.vy);
 }
 function obstacle(ctx, o, gy, u) {
   ctx.save(); ctx.translate(o.x, gy);
@@ -133,5 +131,38 @@ function obstacle(ctx, o, gy, u) {
   } else { // chimney with smoke-free brick block
     ctx.fillStyle = '#a1472f'; ctx.fillRect(-o.w / 2, -o.h, o.w, o.h); ctx.fillStyle = '#6e2c1b'; ctx.fillRect(-o.w * 0.6, -o.h, o.w * 1.2, o.h * 0.14); ctx.fillStyle = '#fff'; ctx.fillRect(-o.w * 0.6, -o.h * 1.1, o.w * 1.2, o.h * 0.1);
   }
+  ctx.restore();
+}
+
+// Santa running on foot: swinging arms and legs, bouncing hat pompom, open red backpack full of gifts.
+function drawRunner(ctx, x, gy, u, t, onGround, vy) {
+  const ph = t * 11, sw = onGround ? Math.sin(ph) : 0.9, bob = onGround ? Math.abs(Math.sin(ph)) * u * 0.18 : 0;
+  ctx.save(); ctx.translate(x, gy - bob); ctx.rotate(onGround ? 0.05 : Math.max(-0.2, Math.min(0.25, vy / (u * 60))));
+  const limb = (x0, y0, ang, len, w, col, boot) => { ctx.save(); ctx.translate(x0, y0); ctx.rotate(ang); ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(-w / 2, 0, w, len, w / 2); ctx.fill(); if (boot) { ctx.fillStyle = '#1b1b1f'; ctx.beginPath(); ctx.roundRect(-w * 0.55, len - w * 0.5, w * 1.7, w * 0.95, w * 0.4); ctx.fill(); } ctx.restore(); };
+  const hipY = -u * 1.35;
+  // back leg + back arm (darker)
+  limb(0, hipY, onGround ? -sw * 0.9 : 0.9, u * 1.35, u * 0.55, '#8f1226', true);
+  limb(u * 0.1, -u * 2.55, onGround ? sw * 0.9 : -1.2, u * 1.1, u * 0.42, '#8f1226', false);
+  // open red backpack (behind the body)
+  ctx.fillStyle = '#d7263d'; ctx.strokeStyle = '#7a0f20'; ctx.lineWidth = u * 0.1;
+  ctx.beginPath(); ctx.moveTo(-u * 0.45, -u * 2.7); ctx.quadraticCurveTo(-u * 2.2, -u * 2.8, -u * 1.9, -u * 1.15); ctx.quadraticCurveTo(-u * 1.2, -u * 0.95, -u * 0.35, -u * 1.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffd166'; ctx.fillRect(-u * 1.85, -u * 1.9, u * 1.4, u * 0.14);
+  // gifts poking out of the open top
+  const gifts = [['#2aa774', -1.55, -3.05, 0.7, -0.25], ['#4f7cff', -0.95, -3.2, 0.75, 0.12], ['#b05cff', -0.55, -2.95, 0.55, 0.3]];
+  for (const [c, gx, gy2, sz, rot] of gifts) { ctx.save(); ctx.translate(gx * u, gy2 * u + Math.sin(ph + gx) * u * 0.05); ctx.rotate(rot); ctx.fillStyle = c; ctx.fillRect(-sz * u / 2, -sz * u / 2, sz * u, sz * u); ctx.fillStyle = '#ffe08a'; ctx.fillRect(-sz * u * 0.08, -sz * u / 2, sz * u * 0.16, sz * u); ctx.restore(); }
+  ctx.strokeStyle = '#7a0f20'; ctx.beginPath(); ctx.moveTo(-u * 1.95, -u * 2.65); ctx.quadraticCurveTo(-u * 1.1, -u * 2.35, -u * 0.4, -u * 2.75); ctx.stroke();
+  // torso
+  ctx.fillStyle = '#e63950'; ctx.beginPath(); ctx.roundRect(-u * 0.75, -u * 2.8, u * 1.5, u * 1.65, u * 0.45); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.fillRect(-u * 0.75, -u * 1.5, u * 1.5, u * 0.2); ctx.fillStyle = '#1b1b1f'; ctx.fillRect(-u * 0.75, -u * 1.9, u * 1.5, u * 0.3); ctx.fillStyle = '#ffd166'; ctx.fillRect(-u * 0.2, -u * 1.93, u * 0.4, u * 0.36);
+  // front leg + front arm
+  limb(u * 0.1, hipY, onGround ? sw * 0.9 : -0.5, u * 1.35, u * 0.6, '#d7263d', true);
+  limb(0, -u * 2.55, onGround ? -sw * 0.9 : 1.2, u * 1.1, u * 0.45, '#e63950', false);
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, -u * 2.55, u * 0.3, 0, 6.3); ctx.fill();
+  // head, beard, hat
+  ctx.fillStyle = '#ffd9b3'; ctx.beginPath(); ctx.arc(u * 0.1, -u * 3.35, u * 0.6, 0, 6.3); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(-u * 0.4, -u * 3.35); ctx.quadraticCurveTo(u * 0.1, -u * 2.3, u * 0.75, -u * 3.2); ctx.quadraticCurveTo(u * 0.5, -u * 3.0, u * 0.1, -u * 3.05); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(u * 0.38, -u * 3.45, u * 0.07, 0, 6.3); ctx.fill();
+  ctx.fillStyle = '#d7263d'; ctx.beginPath(); ctx.moveTo(-u * 0.5, -u * 3.7); ctx.quadraticCurveTo(-u * 0.2, -u * 4.6, u * 0.55, -u * 4.15 + Math.sin(ph) * u * 0.1); ctx.lineTo(u * 0.72, -u * 3.7); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.fillRect(-u * 0.55, -u * 3.85, u * 1.35, u * 0.28); ctx.beginPath(); ctx.arc(-u * 0.45 - Math.sin(ph) * u * 0.1, -u * 4.35 + Math.abs(Math.sin(ph)) * u * 0.15, u * 0.25, 0, 6.3); ctx.fill();
   ctx.restore();
 }

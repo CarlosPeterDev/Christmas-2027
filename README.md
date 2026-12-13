@@ -38,7 +38,7 @@ It was designed around three rules: **mobile first**, **works offline**, and **c
 <tr>
 <td align="center"><img src="docs/screenshots/games.png" width="200"><br><sub>Games hub</sub></td>
 <td align="center"><img src="docs/screenshots/catcher.png" width="200"><br><sub>Santa's Gift Catcher</sub></td>
-<td align="center"><img src="docs/screenshots/run.png" width="200"><br><sub>Sleigh Run (Dino-style)</sub></td>
+<td align="center"><img src="docs/screenshots/run.png" width="200"><br><sub>Santa Run (Dino-style)</sub></td>
 <td align="center"><img src="docs/screenshots/snowman.png" width="200"><br><sub>Snowman builder</sub></td>
 <td align="center"><img src="docs/screenshots/card.png" width="200"><br><sub>Gift card creator</sub></td>
 </tr>
