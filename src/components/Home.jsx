@@ -14,6 +14,7 @@ export default function Home({ go, onSettings, density }) {
   const more = [
     { id: 'studio', cls: 'studio', emoji: '✨', title: t('homeStudio'), text: t('homeStudioText') },
     { id: 'games/shot', cls: 'shot', emoji: '🎯', title: t('gShot'), text: t('gShotText') },
+    { id: 'prompts', cls: 'prompts', emoji: '🪄', title: t('homePrompts'), text: t('homePromptsText') },
   ];
   const tile = (d) => (
     <a key={d.id} className={`dest ${d.cls}`} href={`#/${d.id}`} onClick={(e) => { e.preventDefault(); go(d.id); }}>

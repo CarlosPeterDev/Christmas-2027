@@ -12,6 +12,7 @@ import { loadQualityPref, resolveQuality, saveQualityPref } from './lib/quality'
 // Every section is its own chunk; Three.js and MediaPipe only load inside the Studio chunk.
 const GamesSection = lazy(() => import('./games/GamesSection'));
 const CardCreator = lazy(() => import('./cards/CardCreator'));
+const Prompts = lazy(() => import('./prompts/Prompts'));
 const Studio = lazy(() => import('./studio/Studio'));
 
 function Inner() {
@@ -32,6 +33,7 @@ function Inner() {
   let page;
   if (section === 'games') page = <GamesSection sub={rest[0]} go={go} />;
   else if (section === 'card') page = <CardCreator onBack={home} quality={quality} />;
+  else if (section === 'prompts') page = <Prompts onBack={home} />;
   else if (section === 'studio') page = <Studio onBack={home} quality={qualityPref} onQuality={changeQuality} />;
   else page = <Home go={go} onSettings={() => setSettings(true)} density={quality === 'veryLow' ? 0.4 : quality === 'low' ? 0.7 : 1} />;
 
