@@ -76,6 +76,31 @@ export const PROMPTS = [
     },
   },
   {
+    id: 'poster', emoji: '🎬', accent: ['#7a1d3a', '#12081f'], ratio: '2:3 portrait',
+    en: {
+      title: 'Christmas Movie Poster of Me',
+      desc: 'A cinematic holiday film poster about you, with a title, a tagline and credits made from your real story.',
+      concept: 'a cinematic Christmas movie poster about my life, as if I were the hero of a big holiday film (an imaginary character design, not a realistic portrait)',
+      scene: [
+        'A bold movie title and a one-line tagline that fit my real personality and journey. Spell all the text correctly and keep it large and readable.',
+        'Poster art: a heroic central figure surrounded by symbols of my real hobbies, skills, projects, achievements and dreams, standing in a snowy, glowing Christmas world with a huge star in the sky.',
+        'At the bottom, a small “starring” credits block that lists real traits or interests of mine, and a release line “This Christmas”. Do not invent awards or facts.',
+      ],
+      style: 'epic cinematic movie-poster composition, dramatic warm lighting against a deep winter blue sky, volumetric light and falling snow, rich detail, premium key-art quality',
+    },
+    ar: {
+      title: 'بوستر فيلم كريسماس عني',
+      desc: 'بوستر فيلم سينمائي للكريسماس عنك، بعنوان وشعار وأسماء مأخوذة من قصتك الحقيقية.',
+      concept: 'بوستر فيلم كريسماس سينمائي عن حياتي، كأنني بطل فيلم احتفالي كبير (تصميم شخصية خيالية وليست صورة واقعية)',
+      scene: [
+        'عنوان فيلم قوي وشعار من سطر واحد يناسبان شخصيتي ورحلتي الحقيقية. اكتب كل النصوص بدقة واجعلها كبيرة وواضحة.',
+        'رسم البوستر: شخصية بطولية في المنتصف تحيط بها رموز لهواياتي ومهاراتي ومشاريعي وإنجازاتي وأحلامي الحقيقية، في عالم كريسماس ثلجي متوهج ونجمة ضخمة في السماء.',
+        'في الأسفل، شريط صغير «بطولة» يذكر صفات أو اهتمامات حقيقية عندي، وسطر «هذا الكريسماس». لا تخترع جوائز أو معلومات.',
+      ],
+      style: 'تكوين بوستر سينمائي ملحمي، إضاءة دافئة درامية على سماء شتوية زرقاء داكنة، ضوء حجمي وثلج متساقط، تفاصيل غنية، جودة بوستر احترافية',
+    },
+  },
+  {
     id: 'snowglobe', emoji: '🔮', accent: ['#2a79c9', '#0b1d45'], ratio: '1:1 square',
     en: {
       title: 'Snow Globe of Me',
