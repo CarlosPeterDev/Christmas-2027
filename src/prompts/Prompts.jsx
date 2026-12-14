@@ -41,6 +41,7 @@ export default function Prompts({ onBack }) {
           <li><b>1</b><span>{t('prStep1')}</span></li>
           <li><b>2</b><span>{t('prStep2')}</span></li>
           <li><b>3</b><span>{t('prStep3')}</span></li>
+          <li><b>4</b><span>{t('prStep4')}</span></li>
         </ol>
         <div className="pr-controls">
           <div className="pr-seg" role="group" aria-label={t('prLang')}>
