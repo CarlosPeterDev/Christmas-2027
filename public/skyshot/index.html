@@ -108,7 +108,7 @@ cvs.width=Math.round(W*DPR),cvs.height=Math.round(H*DPR),ctx.setTransform(DPR,0,
 x:Math.random()*W,y:rand(.08,.5)*H,s:rand(.7,1.6),v:rand(6,20)})),vignette=ctx.createRadialGradient(W/2,H/2,.35*Math.min(W,H),W/2,H/2,.78*Math.max(W,H)),vignette.addColorStop(0,"rgba(0,0,0,0)"),vignette.addColorStop(1,"rgba(0,0,10,.55)")}const onResize=()=>{resize(),setTimeout(resize,250)}
 ;window.addEventListener("resize",onResize),window.addEventListener("orientationchange",onResize),window.visualViewport&&window.visualViewport.addEventListener("resize",onResize),resize(),document.addEventListener("contextmenu",e=>e.preventDefault()),
 document.addEventListener("touchmove",e=>e.preventDefault(),{passive:!1});const rootEl=document.documentElement,canFS=!(!rootEl.requestFullscreen&&!rootEl.webkitRequestFullscreen),isFS=()=>!(!document.fullscreenElement&&!document.webkitFullscreenElement);let wakeLock=null;async function goFull(){
-try{if(canFS&&!isFS()){const rq=rootEl.requestFullscreen||rootEl.webkitRequestFullscreen;await rq.call(rootEl,{navigationUI:"hide"})}}catch(e){}try{screen.orientation&&screen.orientation.lock&&await screen.orientation.lock("landscape")}catch(e){}try{
+if(window.parent!==window)return;try{if(canFS&&!isFS()){const rq=rootEl.requestFullscreen||rootEl.webkitRequestFullscreen;await rq.call(rootEl,{navigationUI:"hide"})}}catch(e){}try{screen.orientation&&screen.orientation.lock&&await screen.orientation.lock("landscape")}catch(e){}try{
 navigator.wakeLock&&(wakeLock=await navigator.wakeLock.request("screen"))}catch(e){}}function syncFSBtn(){fsBtn.textContent=isFS()?"✕":"⛶",setTimeout(resize,150)}document.addEventListener("fullscreenchange",syncFSBtn),document.addEventListener("webkitfullscreenchange",syncFSBtn),
 document.addEventListener("visibilitychange",async()=>{if(AC)try{document.hidden?AC.suspend():AC.resume()}catch(e){}if("visible"===document.visibilityState&&navigator.wakeLock&&"loading"!==state)try{wakeLock=await navigator.wakeLock.request("screen")}catch(e){}}),
 fsBtn.addEventListener("click",function(){if(isFS())try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}else goFull()}),canFS?fsBtn.style.display="flex":isMobile&&($("fs-note").style.display="block")
@@ -285,5 +285,5 @@ splashStatus.textContent="⚠️ Could not start the camera / hand model. Allow 
 calLeft:calLeft,rawF:rawF,lowQ:lowQ,sounds:Object.keys(bufs).length,music:!!musicSrc,muted:muted,rawStats:Object.fromEntries(Object.entries(RAW).map(([k,a])=>{let pk=0,e=0;for(const v of a)pk=Math.max(pk,Math.abs(v)),e+=v*v
 ;return[k,[+(a.length/SR).toFixed(2),+pk.toFixed(2),+Math.sqrt(e/a.length).toFixed(3)]]}))})})();
 </script>
-</body>
+<script>if(window.parent!==window){var f=document.getElementById('fs');if(f)f.style.display='none';var n=document.getElementById('fs-note');if(n)n.style.display='none'}</script></body>
 </html>

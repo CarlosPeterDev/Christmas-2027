@@ -414,3 +414,6 @@ html[dir='rtl'] .hud, html[dir='rtl'] .clues li b { direction: rtl; }
 .omni-txt span { font-size: .88rem; opacity: .9; }
 .omni-btn { flex: none; padding: .5rem .9rem; border-radius: 999px; background: #fff; color: #1b2a6b; font-weight: 700; font-size: .85rem; white-space: nowrap; }
 @media (max-width: 520px) { .omni-ad { flex-wrap: wrap; } .omni-btn { width: 100%; text-align: center; } }
+
+/* home: the two 'You may like' tiles are always the same size */
+.dest-grid.two .dest.studio { grid-column: auto !important; }

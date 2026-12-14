@@ -75,8 +75,9 @@ export default function SleighFlight() {
       if (s.nextPole <= 0) {
         const gap = Math.max(u * 6.2, h * Math.max(0.27, 0.36 - s.score * 0.004));
         const cy = gap / 2 + h * 0.1 + Math.random() * (h * 0.74 - gap);
-        s.poles.push({ x: w + 40, cy, gap, w: Math.max(40, u * 3.2) });
-        s.gifts.push({ x: w + 40 + Math.max(40, u * 3.2) / 2, y: cy + (Math.random() - 0.5) * gap * 0.35, c: (Math.random() * 4) | 0, got: false, bob: Math.random() * 6 });
+        const x0 = s.t < 0.5 ? w * 0.72 : w + 40; // first gate appears close so play starts quickly
+        s.poles.push({ x: x0, cy, gap, w: Math.max(40, u * 3.2) });
+        s.gifts.push({ x: x0 + Math.max(40, u * 3.2) / 2, y: cy + (Math.random() - 0.5) * gap * 0.35, c: (Math.random() * 4) | 0, got: false, bob: Math.random() * 6 });
         s.nextPole = Math.max(w * 0.62, u * 20) + Math.random() * w * 0.12;
       }
       for (const p of s.poles) p.x -= speed * dt;
