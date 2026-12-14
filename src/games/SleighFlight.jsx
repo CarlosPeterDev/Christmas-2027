@@ -40,7 +40,7 @@ export default function SleighFlight() {
 
   const start = () => {
     const s = g.current;
-    s.y = s.h * 0.45; s.vy = 0; s.poles = []; s.gifts = []; s.score = 0; s.t = 0; s.dist = 0; s.nextPole = s.w * 0.9; s.parts = [];
+    s.y = s.h * 0.45; s.vy = 0; s.poles = []; s.gifts = []; s.score = 0; s.t = 0; s.dist = 0; s.nextPole = 0; s.parts = [];
     setScore(0); setNewBest(false); setPhase('playing');
     s.vy = -s.h * 0.55;
   };
